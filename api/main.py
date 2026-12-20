@@ -3,7 +3,6 @@ import json
 import logging
 import os
 import time
-from urllib.parse import urlparse
 from uuid import uuid4
 
 from botocore.exceptions import BotoCoreError, ClientError
@@ -16,17 +15,34 @@ from fastapi import (
     WebSocketDisconnect,
 )
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from mangum import Mangum
 from pydantic import BaseModel, Field
 
-from . import store
+from . import accounts, store
 from .domain import Command, change
 from .geo import Mode, Scenario, point, routing
 from .planner import example, plan
 
 app = FastAPI(title="KiteRelay")
+app.include_router(accounts.router)
+
+
+@app.middleware("http")
+async def private_api(request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
 handler = Mangum(app, lifespan="off")
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, error):
+    # Avoid reflecting credentials, coordinates or report text in error responses.
+    return JSONResponse({"detail": "Invalid request"}, 422)
 
 
 @app.exception_handler(BotoCoreError)
@@ -50,7 +66,7 @@ def health():
 
 
 def operator(request):
-    # Only the local simulation console is privileged. No remote operational login.
+    # Remote deployments continue to require an IAM identity.
     if not store.local:
         iam = (
             request.scope.get("aws.event", {})
@@ -59,18 +75,22 @@ def operator(request):
             .get("iam", {})
         )
         return bool(iam.get("userArn") and iam["userArn"] == os.getenv("OPERATOR_ARN"))
-    allowed = {"127.0.0.1", "localhost", "::1"}
-    if request.client is None or request.client.host not in allowed:
-        return False
-    origin = request.headers.get("origin")
-    return request.url.hostname in allowed and (
-        not origin or urlparse(origin).hostname in allowed
-    )
+    user = accounts.identity(request)
+    return user and user["role"] in ("admin", "dispatcher")
 
 
 def protect(request):
     if not operator(request):
-        raise HTTPException(403, "Local simulation console only")
+        raise HTTPException(403, "Sign in with an authorized account")
+
+
+def overlay(s):
+    rev, fixes = accounts.locations()
+    for v in s["volunteers"]:
+        if v["id"] in fixes:
+            v.update(fixes[v["id"]])
+    s["locationRevision"] = rev
+    return rev
 
 
 def decorate(s, mode, speed, priority):
@@ -109,10 +129,11 @@ def state(
     speed: int = Query(24, ge=5, le=80),
     priority: bool = False,
     since: int = -1,
+    location: int = 0,
 ):
     protect(request)
     s = store.read()
-    if since == s["version"]:
+    if overlay(s) == location and since == s["version"]:
         return {"unchanged": True, "version": since}
     return decorate(s, mode, speed, priority)
 
@@ -162,19 +183,24 @@ async def live(ws: WebSocket):
         await ws.close(code=1008)
         return
     await ws.accept()
-    last = -1
+    last = None
     try:
         while True:
             board = await run_in_threadpool(store.read)
-            if board["version"] != last:
-                last = board["version"]
+            if not operator(ws):
+                await ws.close(code=1008)
+                return
+            revision = accounts.locations()[0]
+            if (board["version"], revision) != last:
+                last = (board["version"], revision)
                 await ws.send_json(
                     dict(
-                        version=last,
+                        version=last[0],
+                        locationRevision=last[1],
                         events=[
                             {k: e[k] for k in ("uid", "action", "id", "at", "revision")}
                             for e in board["events"]
-                            if e.get("revision") == last
+                            if e.get("revision") == last[0]
                         ],
                     )
                 )
@@ -189,7 +215,21 @@ async def live(ws: WebSocket):
 @app.post("/api/command")
 def command(m: Command, request: Request):
     if m.action != "report":
-        protect(request)
+        if not store.local:
+            protect(request)
+        elif m.action in ("resource", "reconfirm", "discharge"):
+            accounts.require(request, "admin")
+        elif m.action in ("accept", "reject", "transit"):
+            user = accounts.require(request, "admin", "dispatcher", "volunteer")
+            if user["role"] == "volunteer":
+                board = store.read()
+                if board["version"] != m.version or not any(
+                    b["id"] == m.id and b.get("v") == user["volunteer"]
+                    for b in board["cases"]
+                ):
+                    raise HTTPException(403, "Not your assignment")
+        else:
+            protect(request)
     try:
         return store.execute(m)
     except ValueError as e:
@@ -251,6 +291,7 @@ def preview(
         change(snapshot, Command(key=uuid4(), action="assign", **m.model_dump()), now)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
+    overlay(snapshot)
     rows = decorate(snapshot, mode, speed, priority)["plan"]
     return {
         "remaining": sum(bool(r["pick"]) for r in rows),

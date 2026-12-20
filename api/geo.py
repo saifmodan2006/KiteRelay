@@ -120,8 +120,7 @@ def parse_osrm(payload):
     )
 
 
-@lru_cache(maxsize=256)
-def road(url, a, b):
+def uncached_road(url, a, b):
     path = f"{a[0]},{a[1]};{b[0]},{b[1]}"
     r = httpx.get(
         f"{url}/route/v1/driving/{path}?overview=simplified&geometries=geojson",
@@ -132,6 +131,7 @@ def road(url, a, b):
     return parse_osrm(r.json())
 
 
+road = lru_cache(maxsize=256)(uncached_road)
 pool = ThreadPoolExecutor(max_workers=4)
 
 
@@ -141,6 +141,7 @@ def routing(s, mode, speed):
     if mode == "synthetic":
         return distance, {}
     url = os.getenv("OSRM_URL", "").rstrip("/")
+    private = {tuple(v["geo"]) for v in s["volunteers"] if "expires" in v}
     legs = {}
     pairs = {
         (x["id"], y["id"]): (tuple(point(x)), tuple(point(y)))
@@ -153,6 +154,10 @@ def routing(s, mode, speed):
         a, b = pair
         if mode == "road" and url and len(pairs) <= 48:
             try:
+                if a in private:
+                    if url != "http://127.0.0.1:5000":
+                        raise ValueError("GPS requires local routing")
+                    return uncached_road(url, a, b)
                 return road(url, a, b)
             except (
                 httpx.HTTPError,

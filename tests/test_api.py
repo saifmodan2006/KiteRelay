@@ -7,7 +7,7 @@ from random import Random
 import pytest
 from fastapi.testclient import TestClient
 
-from api import store
+from api import accounts, store
 from api.main import app, handler
 from api.planner import example, free, plan
 from benchmark import generate
@@ -16,11 +16,25 @@ client = TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000
 
 
 @pytest.fixture(scope="module", autouse=True)
-def isolated():
+def isolated(tmp_path_factory):
+    original = accounts.accounts
+    accounts.accounts = tmp_path_factory.mktemp("auth") / "accounts.json"
+    accounts.provision(
+        accounts.accounts, {name: "temporary-test" for name in accounts.roles}
+    )
+    assert (
+        client.post(
+            "/api/login", json={"name": "admin", "password": "temporary-test"}
+        ).status_code
+        == 200
+    )
     store.table = "KRTest" + uuid.uuid4().hex
     store.init()
     yield
     store.db.delete_table(TableName=store.table)
+    accounts.accounts = original
+    accounts.sessions.clear()
+    accounts.revision = 0
 
 
 @pytest.fixture(autouse=True)
