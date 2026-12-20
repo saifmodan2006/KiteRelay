@@ -1,6 +1,6 @@
 # Demonstrating the dispatch decision
 
-Open [Geographical Dispatch Lab](http://127.0.0.1:4173/#Geographical%20lab). Pan, zoom and select B2 on either map. Nearest first considers B1 first. Garden is closer than River and has the only specialist space. The optimizer sends B1 to River, leaving Garden and V2 for B2. In this fictional example one assignment costs 4.01 km while two cost 16.27 km. The extra 12.26 km serves a second case. This is not evidence that every workload improves.
+Open [Geographical Dispatch Lab](http://127.0.0.1:4173/#Geographical%20lab). Pan, zoom and select B2 on either map. Nearest first considers B1 first. Garden is closer than River and has the only specialist space. The optimizer sends B1 to River, leaving Garden and V2 for B2. On the installed road graph the plans cover 5.57 km and 20.36 km respectively. Select Distance to reproduce the recorded straight-line comparison of 4.01 km and 16.27 km. Sign in as admin before demonstrating Operations. This is not evidence that every workload improves.
 
 Edit the scenario. Increase Garden to two slots or close River. Vary availability, categories, priorities, positions and speed. Compare the updated totals. Reset restores the default. Connection loss and routing unavailable presets illustrate estimate use, without disrupting the real network. Repeat reports deliberately remain separate in this stress case. Use the operational Review workflow to merge actual demonstration duplicates.
 

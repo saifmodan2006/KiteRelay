@@ -15,7 +15,12 @@ Priority is opt-in. Given F the smaller of volunteer and incident counts and M t
 
 ## Optional local road graph
 
-Place a licensed extract with surrounding roads at .mapcache/ahmedabad.osm.pbf. From this directory's repository root, prepare it with Docker in PowerShell or bash.
+The installed graph uses [Geofabrik Western Zone](https://download.geofabrik.de/asia/india/index.html) data from 19 December 2026, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. To rebuild, create .mapcache and save the Western Zone osm.pbf as .mapcache/west.pbf. Use osmium-tool to include roads outside the selectable area.
+
+~~~sh
+osmium extract -b 72.36,22.88,72.78,23.23 -s complete_ways -o .mapcache/ahmedabad.osm.pbf .mapcache/west.pbf
+~~~
+ From this directory's repository root, prepare it with Docker in PowerShell or bash.
 
 ~~~sh
 docker run --rm -v "${PWD}/.mapcache:/data" osrm/osrm-backend:v5.25.0 osrm-extract -p /opt/car.lua /data/ahmedabad.osm.pbf
@@ -24,4 +29,4 @@ docker run --rm -v "${PWD}/.mapcache:/data" osrm/osrm-backend:v5.25.0 osrm-custo
 docker compose --profile routing up -d osrm
 ~~~
 
-Set OSRM_URL to http://127.0.0.1:5000 before starting Python. Select road. The [OSRM route API](https://project-osrm.org/docs/v5.24.0/api/) returns driving geometry, metres and seconds. Four workers, 1.2 s HTTP timeouts, a 48-pair limit and 256 cached successes bound work. Restart after graph changes. Missing service, malformed or out-of-bounds geometry, no route and larger matrices fall back to estimates. An estimate never establishes road reachability. A real graph was not installed for validation.
+Set OSRM_URL to http://127.0.0.1:5000 before starting Python. Select road. The [OSRM route API](https://project-osrm.org/docs/v5.24.0/api/) returns driving geometry, metres and seconds. Four workers, 1.2 s HTTP timeouts, a 48-pair limit and 256 cached successes bound work. Restart after graph changes. Missing service, malformed or out-of-bounds geometry, no route and larger matrices fall back to estimates. An estimate never establishes road reachability. All eight default legs returned OSRM geometry locally. GPS origins bypass the cache and require the loopback OSRM address shown above. The container uses warning-level logging and a read-only graph mount.

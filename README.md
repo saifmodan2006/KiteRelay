@@ -20,13 +20,13 @@ This local feature branch includes a [two-map comparison](http://127.0.0.1:4173/
 
 ![Two dispatch strategies in Ahmedabad](docs/geo/comparison.png)
 
-In the geographical example, nearest first assigns one bird over 4.01 estimated km. KiteRelay assigns both over 16.27 estimated km. Compare B2, increase Garden capacity or close River. Edits in this lab leave the board alone. [Travel assumptions](docs/routing.md) explain why dashed routes can understate real journeys.
+On the installed Ahmedabad OSRM graph, nearest first assigns one bird over 5.57 km. KiteRelay assigns both over 20.36 km. With the Distance setting the corresponding straight-line estimates are 4.01 and 16.27 km. Compare B2, increase Garden capacity or close River. Edits in this lab leave the board alone. [Travel assumptions](docs/routing.md) explain why dashed routes can understate real journeys.
 
 - [Command centre](docs/live-command-centre.md) · [Analytics](docs/geographical-analytics.md) · [Demo script](docs/simulation.md)
 - [Renderer design](docs/map-architecture.md) · [Realtime updates](docs/realtime-updates.md) · [Offline operation](docs/offline-map.md)
 - [Access limits](docs/privacy.md) · [Verification](docs/testing.md) · [Delivery report](docs/geospatial-report.md)
 
-Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. [Sources and reproduction](docs/geospatial-data.md). All operational data are fictional. Keep the console on loopback. Volunteer device tracking is disabled.
+Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. [Sources and reproduction](docs/geospatial-data.md). All operational data are fictional. Keep the console on loopback. Volunteers can explicitly share a short-lived approximate location. See [sign-in and consent](docs/privacy.md).
 
 ## Run locally
 
@@ -41,6 +41,7 @@ source .venv/bin/activate
 # Windows PowerShell instead: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 npm ci
+python -m api.accounts  # once per operating system user
 python -m api.store
 python -m uvicorn api.main:app --port 8043
 ~~~
@@ -53,7 +54,7 @@ DynamoDB Local listens on 127.0.0.1:8042. A named volume persists the board. Sto
 
 1. Compare both plans. Disable Dev or close Garden. The preview never mutates the operational board.
 2. In **Report a bird**, choose a language, use Garden East and submit “Caught in string” near the start of a fresh session. Save the reference. **Track** shows the timeline.
-3. In **Operations → Review**, compare reports. Merge the new one into KR-101 or keep both. In Active, select KR-101 and compare routes. Preview V1 / Garden to see which case would lose a slot. Confirm the V1 / River recommendation.
+3. Sign in as admin with the generated credentials. In **Operations → Review**, compare reports. Merge the new one into KR-101 or keep both. In Active, select KR-101 and compare routes. Preview V1 / Garden to see which case would lose a slot. Confirm the V1 / River recommendation.
 4. **Resources** shows a busy volunteer and one held slot. Use **Reconfirm demo availability** if the roster was untouched for an hour, or update resources individually. Return to Operations and accept, start transit and verify the displayed demo code. A rejected offer returns to the queue. A completed transfer occupies a slot until discharge.
 5. Inspect **Activity** and **Evidence**. Refresh storage to read the committed revision from DynamoDB.
 
