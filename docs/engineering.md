@@ -1,5 +1,7 @@
 # Engineering notes
 
+The original release is documented below. See the [geospatial report](geospatial-report.md) for changes to API access, storage, maps, replay and the solver.
+
 ~~~mermaid
 flowchart LR
   A[React client] --> B[IndexedDB outbox]

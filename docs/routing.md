@@ -1,0 +1,27 @@
+# Cost providers and assignment
+
+Each feasible path consumes a volunteer, one split incident and one centre slot. The optimizer maximizes integral flow then minimizes summed integer edge costs. Queue-based Bellman–Ford relaxation supports negative reverse costs to reroute a previous match. Nearest first consumes the cheapest compatible pair in report order.
+
+| Mode | Cost per leg |
+|---|---|
+| synthetic | Cartesian distance × 100 rounded, original lab and board only |
+| geographic | Haversine km × 100 rounded |
+| time | Haversine km × 3600 / speed rounded to seconds |
+| road | OSRM duration rounded to seconds or time estimate |
+
+Radius is 6371.0088 km. Speed defaults to 24 km/h (5–80). Each ETA rounds up independently to a minute. Totals use unrounded times. No traffic or handling time is included. The map shows physical estimates even when the planner uses synthetic costs. Dashed legs use estimates. Solid legs use returned geometry. Speed affects estimates only.
+
+Priority is opt-in. Given F the smaller of volunteer and incident counts and M the maximum feasible pair cost, B = 1 + F × M. Split edges cost zero for Critical, F × B for High and (F+1) × B for Normal. At fixed flow, losing a critical cannot be offset by upgrading all other normal cases. A single high improvement outweighs any travel saving. Cardinality stays first, then critical count, high count and travel. These are synthetic priorities.
+
+## Optional local road graph
+
+Place a licensed extract with surrounding roads at .mapcache/ahmedabad.osm.pbf. From this directory's repository root, prepare it with Docker in PowerShell or bash.
+
+~~~sh
+docker run --rm -v "${PWD}/.mapcache:/data" osrm/osrm-backend:v5.25.0 osrm-extract -p /opt/car.lua /data/ahmedabad.osm.pbf
+docker run --rm -v "${PWD}/.mapcache:/data" osrm/osrm-backend:v5.25.0 osrm-partition /data/ahmedabad.osrm
+docker run --rm -v "${PWD}/.mapcache:/data" osrm/osrm-backend:v5.25.0 osrm-customize /data/ahmedabad.osrm
+docker compose --profile routing up -d osrm
+~~~
+
+Set OSRM_URL to http://127.0.0.1:5000 before starting Python. Select road. The [OSRM route API](https://project-osrm.org/docs/v5.24.0/api/) returns driving geometry, metres and seconds. Four workers, 1.2 s HTTP timeouts, a 48-pair limit and 256 cached successes bound work. Restart after graph changes. Missing service, malformed or out-of-bounds geometry, no route and larger matrices fall back to estimates. An estimate never establishes road reachability. A real graph was not installed for validation.

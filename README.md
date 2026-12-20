@@ -14,13 +14,26 @@ A small bird can go to either centre. Only Garden accepts the raptor. Sending th
 
 [Jivdaya’s description of its Ahmedabad hospital and Uttarayan work](https://www.jivdayatrust.org/contact/) grounds the seasonal problem. KiteRelay explores the coordination step between reporting and hospital intake. Resource constraints, observations and names are synthetic. There is no affiliation, rescue service or live dispatch here. **Never enter personal details or real incidents.**
 
+## Live Rescue Command Centre
+
+This local feature branch includes a [two-map comparison](http://127.0.0.1:4173/#Geographical%20lab), [77-second simulation](http://127.0.0.1:4173/#Simulation), [replay](http://127.0.0.1:4173/#Replay) and [operator desk](http://127.0.0.1:4173/#Operations). Use [Windows or Linux setup](docs/zero-cost-setup.md) from this checkout. A fresh main clone lacks these unpushed commits.
+
+![Two dispatch strategies in Ahmedabad](docs/geo/comparison.png)
+
+In the geographical example, nearest first assigns one bird over 4.01 estimated km. KiteRelay assigns both over 16.27 estimated km. Compare B2, increase Garden capacity or close River. Edits in this lab leave the board alone. [Travel assumptions](docs/routing.md) explain why dashed routes can understate real journeys.
+
+- [Command centre](docs/live-command-centre.md) · [Analytics](docs/geographical-analytics.md) · [Demo script](docs/simulation.md)
+- [Renderer design](docs/map-architecture.md) · [Realtime updates](docs/realtime-updates.md) · [Offline operation](docs/offline-map.md)
+- [Access limits](docs/privacy.md) · [Verification](docs/testing.md) · [Delivery report](docs/geospatial-report.md)
+
+Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. [Sources and reproduction](docs/geospatial-data.md). All operational data are fictional. Keep the console on loopback. Volunteer device tracking is disabled.
+
 ## Run locally
 
 Use Docker Compose v2, Python 3.12 and Node 24. The browser and API run on the same origin through Vite. No AWS account or paid service is required.
 
 ~~~bash
-git clone https://github.com/saifmodan2006/KiteRelay.git
-cd KiteRelay
+# From the feature branch working directory
 docker compose up -d
 python -m venv .venv
 # macOS/Linux
@@ -44,7 +57,7 @@ DynamoDB Local listens on 127.0.0.1:8042. A named volume persists the board. Sto
 4. **Resources** shows a busy volunteer and one held slot. Use **Reconfirm demo availability** if the roster was untouched for an hour, or update resources individually. Return to Operations and accept, start transit and verify the displayed demo code. A rejected offer returns to the queue. A completed transfer occupies a slot until discharge.
 5. Inspect **Activity** and **Evidence**. Refresh storage to read the committed revision from DynamoDB.
 
-![Operations desk with case queue, selected route and coordinator actions](docs/operations.png)
+![Operations desk with case queue, selected route and coordinator actions](docs/geo/command.png)
 
 <p><img src="docs/report-mobile.png" width="30%" alt="Mobile reporting form with language switcher"> <img src="docs/lab-mobile.png" width="30%" alt="Strategy comparison on a phone"> <img src="docs/operations-mobile.png" width="30%" alt="Mobile response workspace"></p>
 
