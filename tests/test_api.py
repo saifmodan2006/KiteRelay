@@ -12,7 +12,7 @@ from api.main import app, handler
 from api.planner import example, free, plan
 from benchmark import generate
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://localhost", client=("127.0.0.1", 50000))
 
 
 @pytest.fixture(scope="module", autouse=True)

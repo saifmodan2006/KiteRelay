@@ -74,7 +74,12 @@ def read():
 
 def execute(m):
     key = str(m.key)
-    digest = hashlib.sha256(m.model_dump_json().encode()).hexdigest()
+    omit = {
+        k
+        for k in ("geo", "priority")
+        if getattr(m, k) == type(m).model_fields[k].default
+    }
+    digest = hashlib.sha256(m.model_dump_json(exclude=omit).encode()).hexdigest()
     for _ in range(6):
         receipt = item(key)
         if receipt:
@@ -87,7 +92,32 @@ def execute(m):
                 continue
             raise ValueError("Board changed. Review the refreshed plan.")
         try:
+            first = len(s["events"])
             result = change(s, m, int(time.time()))
+            s["schema"] = 2
+            for index, event in enumerate(s["events"][first:]):
+                event.update(uid=f"{rev + 1}-{index}", revision=rev + 1)
+            s["events"] = s["events"][-500:]
+            frame = json.dumps(
+                dict(
+                    version=rev + 1,
+                    events=[
+                        e for e in s["events"][-2:] if e.get("revision") == rev + 1
+                    ],
+                    cases=[
+                        {
+                            k: v
+                            for k, v in b.items()
+                            if k not in ("code", "description", "related", "image")
+                        }
+                        for b in s["cases"]
+                    ],
+                    volunteers=s["volunteers"],
+                    centres=s["centres"],
+                ),
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
         except ValueError:
             # A parallel retry may have committed between our two reads.
             if item(key):
@@ -96,6 +126,15 @@ def execute(m):
         try:
             db.transact_write_items(
                 TransactItems=[
+                    {
+                        "Put": dict(
+                            TableName=table,
+                            Item={
+                                "pk": {"S": f"replay-{(rev + 1) % 64}"},
+                                "payload": {"S": frame},
+                            },
+                        )
+                    },
                     {
                         "Put": dict(
                             TableName=table,

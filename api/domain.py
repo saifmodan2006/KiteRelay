@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .geo import Priority, haversine, point, valid
 from .planner import BUSY, FRESH, WAIT, block, distance, free
 
 ZONES = {
@@ -17,6 +18,8 @@ ZONES = {
 
 class Command(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    geo: tuple[float, float] | None = None
+    priority: Priority = "Normal"
     key: UUID
     action: Literal[
         "report",
@@ -71,7 +74,16 @@ def similarity(a, b):
 
     p, q = words(a), words(b)
     parts = dict(
-        location=max(0, 35 - distance(a, b) // 5),
+        location=max(
+            0,
+            35
+            - (
+                round(100 * haversine(point(a), point(b)))
+                if a.get("geo") or b.get("geo")
+                else distance(a, b)
+            )
+            // 5,
+        ),
         time=max(0, 20 - abs(a["created"] - b["created"]) // 60),
         category=25 * int(a["bird"] == b["bird"]),
         words=round(15 * len(p & q) / max(1, len(p | q))),
@@ -98,6 +110,14 @@ def change(s, m, now):
             xy=ZONES[m.zone],
             image=m.image,
         )
+        if m.geo is not None:
+            require(valid(m.geo), "Outside demonstration area")
+            b.update(
+                geo=[round(x, 3) for x in m.geo],
+                locationSource="demo",
+                coordinateSystem="WGS84",
+            )
+        b["priority"] = m.priority
         matches = [similarity(x, b) for x in cases if x["status"] in WAIT | BUSY]
         b["related"] = [x for x in matches if x["score"] >= 75]
         b["status"] = "Under review" if b["related"] else "Reported"

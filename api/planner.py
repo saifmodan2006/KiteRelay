@@ -16,6 +16,8 @@ def free(c):
 
 
 def block(r, b, now):
+    if "locationUpdatedAt" in r and now - r["locationUpdatedAt"] >= FRESH:
+        return "location stale"
     if not r["open"]:
         return "offline"
     if now - r["updated"] >= FRESH:
@@ -29,7 +31,7 @@ def block(r, b, now):
     return ""
 
 
-def plan(state, now, greedy=False):
+def plan(state, now, greedy=False, metric=distance, priority=False):
     birds = [b for b in state["cases"] if b["status"] in WAIT]
     vs, cs = state["volunteers"], state["centres"]
     caps = {}
@@ -51,19 +53,16 @@ def plan(state, now, greedy=False):
         edge(i, i + "!", 1)
         blocked = {r["id"]: block(r, b, now) for r in vs + cs if block(r, b, now)}
         choices = []
+        transfers = [(c["id"], metric(b, c)) for c in cs if c["id"] not in blocked]
         for v in vs:
             if v["id"] in blocked:
                 continue
-            edge(v["id"], i, 1, distance(v, b))
-            for c in cs:
-                if c["id"] in blocked:
-                    continue
-                choices.append(
-                    dict(v=v["id"], c=c["id"], cost=distance(v, b) + distance(b, c))
-                )
-        for c in cs:
-            if c["id"] not in blocked:
-                edge(i + "!", c["id"], 1, distance(b, c))
+            pickup = metric(v, b)
+            edge(v["id"], i, 1, pickup)
+            for centre, transfer in transfers:
+                choices.append(dict(v=v["id"], c=centre, cost=pickup + transfer))
+        for centre, transfer in transfers:
+            edge(i + "!", centre, 1, transfer)
         rows.append(
             dict(
                 id=i,
@@ -72,6 +71,19 @@ def plan(state, now, greedy=False):
                 pick=None,
             )
         )
+    if priority and not greedy:
+        # No total travel difference can exceed bound-1. A critical beats F high cases.
+        limit = min(len(birds), len(vs))
+        bound = 1 + limit * max(
+            (o["cost"] for r in rows for o in r["options"]), default=0
+        )
+        for b in birds:
+            penalty = {"Critical": 0, "High": limit, "Normal": limit + 1}[
+                b.get("priority", "Normal")
+            ] * bound
+            i = b["id"]
+            costs[i, i + "!"] = penalty
+            costs[i + "!", i] = -penalty
     if greedy:
         for row in rows:
             for o in row["options"]:
@@ -81,27 +93,46 @@ def plan(state, now, greedy=False):
                     row["pick"] = o
                     break
     else:
+        # Queue-based Bellman-Ford on the residual network. Revisit a vertex
+        # only when its label improves. Reverse arcs may have negative costs.
+        from collections import deque
+
+        # Compile stable vertex and arc indices once. edge() inserts the forward
+        # and reverse entries together, so paired residual indices differ by 1.
+        vertices = {
+            name: i
+            for i, name in enumerate(dict.fromkeys(("@", "#", *(u for u, v in caps))))
+        }
+        adjacent = [[] for _ in vertices]
+        residual = list(caps.values())
+        for index, (u, v) in enumerate(caps):
+            adjacent[vertices[u]].append((vertices[v], costs[u, v], index))
+        source, sink = vertices["@"], vertices["#"]
         while True:
-            d = {"@": 0}
-            prev = {}
-            # Reverse edges refund cost when a later rescue needs an earlier slot.
-            for _ in range(2 * len(rows) + len(vs) + len(cs) + 1):
-                changed = False
-                for (u, v), n in caps.items():
-                    if n and u in d and d[u] + costs[u, v] < d.get(v, float("inf")):
-                        d[v] = d[u] + costs[u, v]
-                        prev[v] = u
-                        changed = True
-                if not changed:
-                    break
-            if "#" not in prev:
+            d = [float("inf")] * len(vertices)
+            d[source] = 0
+            prev = [None] * len(vertices)
+            queue = deque([source])
+            queued = bytearray(len(vertices))
+            while queue:
+                u = queue.popleft()
+                queued[u] = 0
+                base = d[u]
+                for v, weight, index in adjacent[u]:
+                    if residual[index] and base + weight < d[v]:
+                        prev[v] = (u, index)
+                        d[v] = base + weight
+                        if not queued[v]:
+                            queue.append(v)
+                            queued[v] = 1
+            if prev[sink] is None:
                 break
-            v = "#"
-            while v != "@":
-                u = prev[v]
-                caps[u, v] -= 1
-                caps[v, u] += 1
-                v = u
+            v = sink
+            while v != source:
+                v, index = prev[v]
+                residual[index] -= 1
+                residual[index ^ 1] += 1
+        caps.update(zip(caps, residual))
         for row in rows:
             i = row["id"]
             row["pick"] = next(
