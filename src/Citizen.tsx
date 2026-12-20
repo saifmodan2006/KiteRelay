@@ -1,7 +1,10 @@
 import Dexie, { type Table } from "dexie";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { api, birds, type Board, stamp } from "./model";
 import { Bird } from "./Lab";
+import { anchors } from "./geo/core";
+import type { Point } from "./model";
+const Picker = lazy(() => import("./geo/Picker"));
 const zones = [
   "Garden East",
   "Old City",
@@ -188,18 +191,19 @@ export function useOutbox(refresh: () => void) {
 }
 export function Citizen({
   track,
-  s,
   out,
   go,
 }: {
   track: boolean;
-  s?: Board;
+
   out: ReturnType<typeof useOutbox>;
   go: (p: string) => void;
 }) {
   const [lang, L] = useState(Number(localStorage.lang || 0)),
     t = copy[lang];
   const [draft, D] = useState<{
+    geo?: Point;
+    priority?: string;
     zone: string;
     bird: string;
     description: string;
@@ -220,6 +224,35 @@ export function Citizen({
   useEffect(() => {
     sessionStorage.draft = JSON.stringify(draft);
   }, [draft]);
+  const [s, snapshot] = useState<Pick<Board, "cases" | "events">>();
+  const [lost, unavailable] = useState(false);
+  const queued = out.pending.includes(lookup);
+  useEffect(() => {
+    snapshot(undefined);
+    if (!track || !lookup || queued) return;
+    let live = true;
+    const read = () =>
+      api<Pick<Board, "cases" | "events">>(
+        "track/" + encodeURIComponent(lookup),
+      )
+        .then((x) => {
+          if (live) {
+            snapshot(x);
+            unavailable(false);
+          }
+        })
+        .catch(() => {
+          if (live) unavailable(true);
+        });
+    read();
+    const timer = setInterval(read, 5000);
+    window.addEventListener("online", read);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      window.removeEventListener("online", read);
+    };
+  }, [track, lookup, queued]);
   const b = s?.cases.find((x) => x.id === lookup);
   const tr = (status: string) =>
     translations[lang][statuses.indexOf(status)] || status;
@@ -324,6 +357,9 @@ export function Citizen({
                   <p>
                     {t[10]} · {tr(b.status)}
                   </p>
+                  <Suspense>
+                    <Picker value={b.geo} locked lang={lang} />
+                  </Suspense>
                   {b.parent && (
                     <button
                       onClick={() => {
@@ -357,6 +393,8 @@ export function Citizen({
                 </>
               ) : s ? (
                 t[14]
+              ) : lost ? (
+                ["Offline · retrying", "ઓફલાઇન", "ऑफ़लाइन"][lang]
               ) : (
                 "…"
               )}
@@ -383,7 +421,13 @@ export function Citizen({
               );
               I(ref(key));
               Q(ref(key));
-              D({ ...draft, description: "", image: false });
+              D({
+                ...draft,
+                geo: undefined,
+                priority: "Normal",
+                description: "",
+                image: false,
+              });
               go("Track");
             } catch {
               E("Could not save. Keep this tab open and retry.");
@@ -397,7 +441,9 @@ export function Citizen({
             {t[2]}
             <select
               value={draft.zone}
-              onChange={(e) => D({ ...draft, zone: e.target.value })}
+              onChange={(e) =>
+                D({ ...draft, geo: undefined, zone: e.target.value })
+              }
             >
               {zones.map((z, i) => (
                 <option key={z} value={z}>
@@ -406,6 +452,50 @@ export function Citizen({
               ))}
             </select>
           </label>
+          <label>
+            {["Demo priority", "ડેમો અગ્રતા", "डेमो प्राथमिकता"][lang]}
+            <select
+              value={draft.priority || "Normal"}
+              onChange={(e) => D({ ...draft, priority: e.target.value })}
+            >
+              {["Normal", "High", "Critical"].map((v, i) => (
+                <option key={v} value={v}>
+                  {
+                    [
+                      v,
+                      ["સામાન્ય", "ઉચ્ચ", "ગંભીર"][i],
+                      ["सामान्य", "उच्च", "गंभीर"][i],
+                    ][lang]
+                  }
+                </option>
+              ))}
+            </select>
+          </label>
+          <details className="pinform" open={!!draft.geo}>
+            <summary>
+              {["Choose on map", "નકશા પર પસંદ કરો", "मानचित्र पर चुनें"][lang]}
+            </summary>
+            <Suspense>
+              <Picker
+                lang={lang}
+                value={draft.geo || anchors[zones.indexOf(draft.zone)]}
+                set={(geo) => D({ ...draft, geo })}
+                reset={() => D({ ...draft, geo: undefined })}
+              />
+            </Suspense>
+          </details>
+          {draft.geo && (
+            <label>
+              <input type="checkbox" required key={draft.geo.join(",")} />
+              {
+                [
+                  "Confirm demo location",
+                  "ડેમો સ્થળની પુષ્ટિ કરો",
+                  "डेमो स्थान की पुष्टि करें",
+                ][lang]
+              }
+            </label>
+          )}
           <fieldset>
             <legend>{t[3]}</legend>
             <div className="pair">

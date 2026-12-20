@@ -46,6 +46,11 @@ function Decision({ go }: { go: Go }) {
       garden: 1,
       enabled: [true, true, true, true],
     })
+      .catch(() =>
+        fetch("/scenarios.json")
+          .then((r) => r.json())
+          .then((data) => data.synthetic),
+      )
       .then(load)
       .catch(() => fail(true));
   }, []);
@@ -155,6 +160,13 @@ export function Home({ go }: { go: Go }) {
           </picture>
         </div>
       </section>
+      <div className="geoPromo">
+        <b>See both rescues on the Ahmedabad map</b>
+        <button onClick={() => go("Geographical lab")}>
+          Compare routes <ArrowRight />
+        </button>
+        <button onClick={() => go("Simulation")}>Run Rescue Simulation</button>
+      </div>
       <Decision go={go} />
       <section className="wrap steps">
         <small>How it works</small>

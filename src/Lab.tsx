@@ -180,6 +180,13 @@ export function Lab({ go }: { go: (p: string) => void }) {
     show(undefined);
     error(false);
     api<typeof res>("lab", s)
+      .catch((err) => {
+        if (s.river !== 1 || s.garden !== 1 || !s.enabled.every(Boolean))
+          throw err;
+        return fetch("/scenarios.json")
+          .then((r) => r.json())
+          .then((data) => data.synthetic);
+      })
       .then((r) => live && show(r))
       .catch(() => live && error(true));
     return () => {
@@ -199,6 +206,15 @@ export function Lab({ go }: { go: (p: string) => void }) {
         <div>
           <small>Dispatch lab &nbsp; / &nbsp; Simulation</small>
           <h1>Two birds. One critical decision.</h1>
+          <div className="quick">
+            <button onClick={() => go("Geographical lab")}>
+              Compare on map
+            </button>
+            <button onClick={() => go("Simulation")}>
+              Run Rescue Simulation
+            </button>
+            <button onClick={() => go("Replay")}>Replay</button>
+          </div>
           <p>
             Garden is closer to the small bird. It’s also the only centre that
             accepts raptors.

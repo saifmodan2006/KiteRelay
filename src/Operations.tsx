@@ -1,5 +1,9 @@
+import { Overview, RescueMap, defaults, match } from "./geo/Desk";
+import { area, km, minutes } from "./geo/core";
+import { query } from "./geo/live";
+import { useWords } from "./geo/locale";
 import { useState, useEffect } from "react";
-import { MapPin, Hospital, UserRound, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Bird } from "./Lab";
 import {
   api,
@@ -68,128 +72,6 @@ export function Activity({ s }: { s: Board }) {
   );
 }
 const closed = ["Duplicate", "Completed", "Cancelled"];
-function MapView({
-  s,
-  list,
-  current,
-  pick,
-  select,
-}: {
-  s: Board;
-  list: Report[];
-  current: Report;
-  pick?: Partial<Choice>;
-  select: (i: string) => void;
-}) {
-  const points = [...s.volunteers, ...s.centres, ...list];
-  const positions: Record<string, number[]> = {
-    V1: [28, 28],
-    V2: [83, 86],
-    River: [19, 48],
-    Garden: [80, 26],
-    "Garden East": [52, 43],
-    "Old City": [56, 72],
-    "River West": [22, 73],
-    "North Gate": [48, 10],
-    "Lake Road": [84, 53],
-  };
-  const coord = (p: Resource | Report) =>
-    positions["bird" in p ? p.zone : p.id];
-  const route = [
-    points.find((p) => p.id === pick?.v),
-    current,
-    points.find((p) => p.id === pick?.c),
-  ].filter(Boolean) as (Report | Resource)[];
-  return (
-    <div>
-      <div className="map">
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern
-              id="streets"
-              width="12"
-              height="9"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(24)"
-            >
-              <rect width="11" height="8" rx="1" fill="#e8dfd0" />
-            </pattern>
-          </defs>
-          <rect width="100" height="100" fill="url(#streets)" />
-          <path
-            d="M0 58L45 47 60 15 100 8M0 4L55 88 100 77"
-            stroke="white"
-            strokeWidth="2"
-            fill="none"
-          />
-          <path
-            d="M29 -5C20 35 56 48 37 105"
-            fill="none"
-            stroke="#acc6d7"
-            strokeWidth="7"
-          />
-          <path
-            d="M14 64L73 41 94 48"
-            stroke="white"
-            strokeWidth="2"
-            fill="none"
-          />
-          <polyline
-            points={route.map(coord).join(" ")}
-            stroke="#252942"
-            strokeDasharray="2 1"
-            strokeWidth=".9"
-            fill="none"
-          />
-        </svg>
-        {points.map((p) => {
-          const [x, y] = coord(p);
-          const n = points.filter((q) => q.xy.join() == p.xy.join()),
-            j = n.indexOf(p),
-            incident = "bird" in p;
-          if (incident && p !== (n.includes(current) ? current : n[0]))
-            return null;
-          return (
-            <button
-              key={p.id}
-              disabled={!incident}
-              onClick={() =>
-                select(n.includes(current) ? n[(j + 1) % n.length].id : p.id)
-              }
-              title={p.id}
-              className={
-                "marker " +
-                (incident ? "incident " : "") +
-                (route.includes(p) ? "chosen " : "") +
-                (!incident && (!p.open || p.task || s.now - p.updated >= 3600)
-                  ? "muted"
-                  : "")
-              }
-              style={{
-                left: x + "%",
-                top: y + "%",
-                zIndex: p === current ? 4 : undefined,
-              }}
-            >
-              {incident ? <MapPin /> : p.zone ? <UserRound /> : <Hospital />}
-              {incident
-                ? p.id.slice(-3) + (n.length > 1 ? " ×" + n.length : "")
-                : p.id + (p.zone ? "" : " · " + free(p))}
-            </button>
-          );
-        })}
-      </div>
-      <p>
-        Ahmedabad · Synthetic zones and straight lines. Centre numbers show free
-        slots. Select a grouped pin again to cycle reports.
-      </p>
-    </div>
-  );
-}
 function Freshness({ s, act }: { s: Board; act: Act }) {
   const stale = [...s.volunteers, ...s.centres].filter(
     (x) => x.open && s.now - x.updated >= 3600,
@@ -214,7 +96,7 @@ function Impact({ s, id, pick }: { s: Board; id: string; pick: Choice }) {
   const [failed, fail] = useState(false);
   useEffect(() => {
     let live = true;
-    api<NonNullable<typeof outcome>>("preview", {
+    api<NonNullable<typeof outcome>>("preview" + query(s), {
       id,
       version: s.version,
       v: pick.v,
@@ -225,7 +107,7 @@ function Impact({ s, id, pick }: { s: Board; id: string; pick: Choice }) {
     return () => {
       live = false;
     };
-  }, [s.version, id, pick.v, pick.c]);
+  }, [s.version, s.mode, s.speed, s.priorityMode, id, pick.v, pick.c]);
   const atRisk = s.plan
     .filter((x) => x.pick && outcome?.waiting.includes(x.id))
     .map((x) => x.id);
@@ -251,25 +133,44 @@ function Impact({ s, id, pick }: { s: Board; id: string; pick: Choice }) {
   );
 }
 export function Operations({ s, act }: { s: Board; act: Act }) {
+  const t = useWords();
+  const [f, setF] = useState(defaults);
   const [search, find] = useState("");
   const [filter, setFilter] = useState("Active"),
     [id, select] = useState(""),
     [override, setChoice] = useState(""),
     [code, setCode] = useState("");
+  const [term, debounce] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => debounce(search.trim().toLowerCase()), 125);
+    return () => clearTimeout(timer);
+  }, [search]);
   const list = s.cases
+    .filter((x) => match(s, x, f))
     .filter((b) =>
-      [b.id, b.zone, b.bird, b.status]
+      [b.id, b.zone, b.bird, b.status, area(b.geo)]
         .join(" ")
         .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+        .includes(term),
     )
     .filter((b) =>
-      filter === "Closed"
-        ? closed.includes(b.status)
-        : filter === "Review"
-          ? b.status === "Under review"
-          : !closed.includes(b.status),
+      filter === "All"
+        ? true
+        : filter === "Closed"
+          ? closed.includes(b.status)
+          : filter === "Review"
+            ? b.status === "Under review"
+            : !closed.includes(b.status),
     );
+  const nearest = (b: Report) =>
+    Math.min(...s.volunteers.map((v) => km(b.geo, v.geo)));
+  list.sort((a, b) =>
+    f.sort === "Newest"
+      ? b.created - a.created
+      : f.sort === "Nearest"
+        ? nearest(a) - nearest(b)
+        : a.created - b.created,
+  );
   const b = list.find((x) => x.id === id) || list[0],
     r = s.plan.find((x) => x.id === b?.id);
   const key = (o: Choice) => o.v + " / " + o.c;
@@ -288,71 +189,94 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
   }
   return (
     <>
-      <small>Coordinator workspace</small>
+      <Overview
+        s={s}
+        filter={f}
+        set={(n) => {
+          setF(n);
+          choose("");
+        }}
+        change={(g) => {
+          setFilter(g);
+          find("");
+        }}
+      />
       <Freshness s={s} act={act} />
-      <div className="toolrow">
-        <h1>Operations</h1>
-        <input
-          type="search"
-          aria-label="Find a case"
-          placeholder="Reference, area or bird"
-          value={search}
-          onChange={(e) => {
-            find(e.target.value);
-            choose("");
-          }}
-        />
-      </div>
-      <div className="tabs">
-        {["Active", "Review", "Closed"].map((x) => (
-          <button
-            key={x}
-            aria-pressed={x === filter}
-            onClick={() => {
-              find("");
-              setFilter(x);
+      <div className="quick caseTools">
+        <div className="toolrow">
+          <input
+            type="search"
+            aria-label="Find a case"
+            placeholder={t(
+              "Reference, area or bird",
+              "સંદર્ભ, વિસ્તાર અથવા પક્ષી",
+              "संदर्भ, इलाका या पक्षी",
+            )}
+            value={search}
+            onChange={(e) => {
+              find(e.target.value);
               choose("");
             }}
-          >
-            {x}
-          </button>
-        ))}
-      </div>
-      {!b ? (
-        search ? (
-          <div className="empty">
-            No matching cases.{" "}
-            <button onClick={() => find("")}>Clear search</button>
-          </div>
-        ) : (
-          <p>No cases in this queue.</p>
-        )
-      ) : (
-        <div className="ops">
-          <aside>
-            {list.map((x) => (
-              <button
-                className="case"
-                aria-pressed={x === b}
-                key={x.id}
-                onClick={() => choose(x.id)}
-              >
-                <b>
-                  {x.bird} · {x.zone}
-                </b>
-                <span>{x.id}</span>
-                {x.status}
-              </button>
-            ))}
-          </aside>
-          <MapView
-            s={s}
-            list={list}
-            current={b}
-            pick={pick || b}
-            select={choose}
           />
-          <section className="decision">
+        </div>
+        <div className="tabs">
+          {["Active", "Review", "Closed", "All"].map((x) => (
+            <button
+              key={x}
+              aria-pressed={x === filter}
+              onClick={() => {
+                find("");
+                setF(defaults);
+                setFilter(x);
+                choose("");
+              }}
+            >
+              {x}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="ops">
+        <aside id="case-queue" className="queue">
+          {!b &&
+            (search ? (
+              <button onClick={() => find("")}>Clear search</button>
+            ) : (
+              <p>No cases in this queue.</p>
+            ))}
+          {list.map((x) => (
+            <button
+              className="case"
+              aria-pressed={x === b}
+              key={x.id}
+              onClick={() => choose(x.id)}
+            >
+              <b>
+                {x.bird} · {x.zone}
+              </b>
+              <span>
+                {x.id} · {area(x.geo)}
+              </span>
+              <span>
+                {x.priority || "Normal"} ·{" "}
+                {Math.max(0, Math.floor((s.now - x.created) / 60))} min
+              </span>
+              {x.status}
+            </button>
+          ))}
+        </aside>
+        <RescueMap
+          s={s}
+          list={list}
+          current={b}
+          pick={pick || b}
+          select={choose}
+        />
+        {b ? (
+          <section id="selected-case" className="decision">
+            <strong>
+              {b.priority || "Normal"} · {area(b.geo)}
+            </strong>
             <small>{b.status}</small>
             <h2>
               {b.bird} · {b.zone}
@@ -386,7 +310,7 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                   );
                 })}
                 <button className="primary" onClick={() => run("separate")}>
-                  Keep separate
+                  {t("Keep separate", "અલગ રાખો", "अलग रखें")}
                 </button>
               </>
             )}
@@ -394,10 +318,28 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
               <>
                 <b>
                   {r.pick
-                    ? "Recommended · " + key(r.pick)
-                    : "Waiting for resources"}
+                    ? t("Recommended", "ભલામણ", "सुझाव") + " · " + key(r.pick)
+                    : t(
+                        "Waiting for resources",
+                        "સંસાધનની રાહ",
+                        "संसाधन की प्रतीक्षा",
+                      )}
                 </b>
                 <p>{r.why}</p>
+                {r.pick && r.options[0].cost < r.pick.cost && (
+                  <p>
+                    {t(
+                      "Extra travel over the closest pair",
+                      "નજીકની જોડીથી વધારાની મુસાફરી",
+                      "निकटतम जोड़ी से अतिरिक्त यात्रा",
+                    )}{" "}
+                    ·{" "}
+                    {s.mode === "geographic" || s.mode === "synthetic"
+                      ? ((r.pick.cost - r.options[0].cost) / 100).toFixed(2) +
+                        " km"
+                      : minutes(r.pick.cost - r.options[0].cost) + " min"}
+                  </p>
+                )}
                 {Object.entries(r.blocked).map(([k, v]) => (
                   <span key={k}>
                     {k} · {v}
@@ -416,7 +358,11 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                         </option>
                         {r.options.map((o) => (
                           <option value={key(o)} key={key(o)}>
-                            {key(o)} · {o.cost / 100} km
+                            {key(o)} ·{" "}
+                            {s.mode === "time" || s.mode === "road"
+                              ? minutes(o.cost) + " min"
+                              : o.cost / 100 + " km"}{" "}
+                            · {free(s.centres.find((c) => c.id === o.c)!)} free
                           </option>
                         ))}
                       </select>
@@ -446,13 +392,27 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                             run("assign", { v: pick.v, c: pick.c })
                           }
                         >
-                          Confirm assignment <ArrowRight />
+                          {t(
+                            "Confirm assignment",
+                            "સોંપણીની પુષ્ટિ",
+                            "आवंटन की पुष्टि",
+                          )}{" "}
+                          <ArrowRight />
                         </button>
                       </>
                     )}
                   </>
                 )}
               </>
+            )}
+            {r?.pick && r.options.length > 1 && (
+              <button
+                onClick={() =>
+                  setChoice(key(r.options.find((x) => key(x) !== key(pick!))!))
+                }
+              >
+                {t("Try another route", "બીજો માર્ગ", "दूसरा मार्ग")}
+              </button>
             )}
             {b.v && (
               <>
@@ -463,14 +423,16 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                 {b.status === "Assigned" && (
                   <>
                     <button className="primary" onClick={() => run("accept")}>
-                      Accept
+                      {t("Accept", "સ્વીકારો", "स्वीकारें")}
                     </button>
-                    <button onClick={() => run("reject")}>Reject</button>
+                    <button onClick={() => run("reject")}>
+                      {t("Reject", "નકારો", "अस्वीकार")}
+                    </button>
                   </>
                 )}
                 {b.status === "Accepted" && (
                   <button className="primary" onClick={() => run("transit")}>
-                    Start transit
+                    {t("Start transit", "પરિવહન શરૂ કરો", "यात्रा शुरू करें")}
                   </button>
                 )}
                 {b.status === "In transit" && (
@@ -491,12 +453,14 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                       className="primary"
                       onClick={() => run("handover", { code })}
                     >
-                      Verify handover
+                      {t("Verify handover", "સોંપણી ચકાસો", "हस्तांतरण जाँचें")}
                     </button>
                   </>
                 )}
                 <h3>Coordinator</h3>
-                <button onClick={() => run("requeue")}>Requeue</button>
+                <button onClick={() => run("requeue")}>
+                  {t("Requeue", "ફરી કતારમાં", "फिर कतार में")}
+                </button>
                 <button onClick={() => run("unassign")}>Unassign</button>
               </>
             )}
@@ -511,8 +475,41 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
             )}
             <History s={s} id={b.id} />
           </section>
-        </div>
-      )}
+        ) : (
+          <p>
+            {t(
+              "Select a case to inspect a route.",
+              "માર્ગ માટે કેસ પસંદ કરો.",
+              "मार्ग के लिए केस चुनें।",
+            )}
+          </p>
+        )}
+      </div>
+      <div className="phoneNav">
+        {[
+          t("Queue", "કતાર", "कतार"),
+          t("Map", "નકશો", "नक्शा"),
+          t("Case", "કેસ", "मामला"),
+        ].map((label, i) => (
+          <button
+            key={label}
+            disabled={i === 2 && !b}
+            onClick={() =>
+              document
+                .querySelector([".queue", ".geoPanel", ".decision"][i])
+                ?.scrollIntoView({ block: "start" })
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <details className="feed">
+        <summary>
+          {t("Other activity", "પ્રવૃત્તિ", "गतिविधि")} · {s.events.length}
+        </summary>
+        <History s={{ ...s, events: s.events.filter((e) => e.id !== b?.id) }} />
+      </details>
       <h2>Field availability</h2>
       <div className="strip">
         {[...s.volunteers, ...s.centres].map((x) => (

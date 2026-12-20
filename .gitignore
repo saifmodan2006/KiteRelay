@@ -12,3 +12,4 @@ playwright-report/
 *.mp4
 *.tsbuildinfo
 staging/
+.mapcache/

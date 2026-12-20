@@ -1,8 +1,11 @@
-import { readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const paths = [
   "/",
   "/kite.svg",
+  "/scenarios.json",
+  "/manifest.webmanifest",
+  "/ahmedabad.geojson",
   ...readdirSync("dist/assets").map((x) => "/assets/" + x),
 ];
 const fallback = paths.find((f) => f.includes("uttarayan-mobile-"));
@@ -15,6 +18,9 @@ const essentials = paths.filter(
 );
 const version = createHash("sha256")
   .update(JSON.stringify(paths))
+  .update(readFileSync("dist/index.html"))
+  .update(readFileSync("dist/scenarios.json"))
+  .update(readFileSync("dist/ahmedabad.geojson"))
   .digest("hex")
   .slice(0, 12);
 writeFileSync(

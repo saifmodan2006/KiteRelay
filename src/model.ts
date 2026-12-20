@@ -1,5 +1,14 @@
 export type Point = [number, number];
+export type Priority = "Critical" | "High" | "Normal";
+export type Leg = {
+  km: number;
+  seconds: number;
+  method: string;
+  shape: Point[];
+};
 export type Report = {
+  geo: Point;
+  priority?: Priority;
   id: string;
   bird: string;
   status: string;
@@ -15,6 +24,8 @@ export type Report = {
   parent?: string;
 };
 export type Resource = {
+  geo: Point;
+  locationUpdatedAt?: number;
   id: string;
   name: string;
   zone?: string;
@@ -36,12 +47,23 @@ export type Row = {
   why: string;
 };
 export type Board = {
+  legs: Record<string, Leg>;
+  mode: string;
+  speed: number;
+  priorityMode?: boolean;
   version: number;
   now: number;
   cases: Report[];
   volunteers: Resource[];
   centres: Resource[];
-  events: { id: string; at: number; action: string; detail: string }[];
+  events: {
+    uid?: string;
+    revision?: number;
+    id: string;
+    at: number;
+    action: string;
+    detail: string;
+  }[];
   plan: Row[];
 };
 export type Act = (
@@ -52,6 +74,7 @@ export const birds = ["Small bird", "Raptor"];
 export const free = (c: Resource) => c.max - c.reserved - c.occupied;
 export const stamp = (at: number) =>
   new Date(at * 1000).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",
     hour: "2-digit",

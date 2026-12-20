@@ -1,0 +1,1 @@
+[out:json][timeout:65][bbox:22.945,72.428,23.155,72.7];(way[highway~"^(motorway|trunk|primary|secondary|tertiary)$"];way[waterway=river];way[natural=water];way[leisure=park];node[place~"^(suburb|neighbourhood|town|quarter|city)$"];node[tourism=attraction][name];);out tags geom;
