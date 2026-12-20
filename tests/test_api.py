@@ -23,11 +23,14 @@ def isolated():
     store.db.delete_table(TableName=store.table)
 
 
-@pytest.fixture(autouse=True)
-def fresh():
+@pytest.fixture(autouse=True, params=["legacy", "records"])
+def fresh(request):
     store.db.put_item(
         TableName=store.table, Item=store.board(example(int(time.time())))
     )
+    if request.param == "records":
+        store.migrate()
+    return request.param
 
 
 def send(action, status=200, **kw):
@@ -42,13 +45,15 @@ def send(action, status=200, **kw):
     return res.json()
 
 
-def test_reconfirm_preserves_unavailable_and_reserved():
+def test_reconfirm_preserves_unavailable_and_reserved(fresh):
     send("assign", id="KR-101", v="V1", c="River")
     send("resource", id="V2", available=False, supports=["Raptor"])
     board = store.read()
     for r in board["volunteers"] + board["centres"]:
         r["updated"] -= 3601
     store.db.put_item(TableName=store.table, Item=store.board(board))
+    if fresh == "records":
+        store.migrate()
     send("reconfirm")
     after = store.read()
     assert after["volunteers"][1] == board["volunteers"][1]

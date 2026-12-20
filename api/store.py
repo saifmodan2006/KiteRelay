@@ -1,5 +1,6 @@
-"""A bounded demo board + immutable command receipts, committed together."""
+"""Transactional dispatch records and immutable command receipts."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -7,6 +8,7 @@ import time
 
 import boto3
 
+from . import records
 from .domain import change, require
 from .planner import example
 
@@ -56,20 +58,64 @@ def board(s):
     return dict(pk={"S": "board"}, rev={"N": str(s["version"])}, payload={"S": payload})
 
 
+def snapshot():
+    for _ in range(6):
+        header = item("board")
+        if header is None:
+            try:
+                records.publish(db, table, example(int(time.time())))
+            except db.exceptions.TransactionCanceledException:
+                if not item("board"):
+                    raise
+            continue
+        if "payload" in header:
+            return json.loads(header["payload"]["S"]), header, None
+        state, rows = records.unpack(db, table, header)
+        # BatchGetItem can span transactions. Retry if any writer committed
+        # between the first read of the index and the last batch.
+        if item("board") == header:
+            return state, header, rows
+    raise records.StorageError("Board changed during read")
+
+
 def read():
-    x = item("board")
-    if x:
-        return json.loads(x["payload"]["S"])
-    s = example(int(time.time()))
-    try:
-        db.put_item(
-            TableName=table,
-            Item=board(s),
-            ConditionExpression="attribute_not_exists(pk)",
+    return snapshot()[0]
+
+
+def migrate():
+    state, header, rows = snapshot()
+    if rows is not None:
+        return False
+    records.publish(db, table, state, legacy=header)
+    return True
+
+
+def changes(state, header, previous):
+    if previous is None:
+        # Existing installations keep the original layout until --migrate.
+        return [
+            records.put(
+                table,
+                board(state),
+                ConditionExpression="rev = :old",
+                ExpressionAttributeValues={":old": header["rev"]},
+            )
+        ]
+    updated, rows = records.split(state, header["namespace"]["S"])
+    writes = records.changed(table, rows, previous)
+    writes.append(
+        records.put(
+            table,
+            updated,
+            ConditionExpression="#version = :old AND #ns = :ns",
+            ExpressionAttributeNames={"#version": "revision", "#ns": "namespace"},
+            ExpressionAttributeValues={
+                ":old": header["revision"],
+                ":ns": header["namespace"],
+            },
         )
-    except db.exceptions.ConditionalCheckFailedException:
-        return read()
-    return s
+    )
+    return writes
 
 
 def execute(m):
@@ -80,7 +126,7 @@ def execute(m):
         if receipt:
             require(receipt["digest"]["S"] == digest, "Request ID already used")
             return json.loads(receipt["result"]["S"])
-        s = read()
+        s, header, previous = snapshot()
         rev = s["version"]
         if m.action != "report" and m.version != rev:
             if item(key):
@@ -93,30 +139,20 @@ def execute(m):
             if item(key):
                 continue
             raise
-        try:
-            db.transact_write_items(
-                TransactItems=[
-                    {
-                        "Put": dict(
-                            TableName=table,
-                            Item=board(s),
-                            ConditionExpression="rev = :old",
-                            ExpressionAttributeValues={":old": {"N": str(rev)}},
-                        )
-                    },
-                    {
-                        "Put": dict(
-                            TableName=table,
-                            Item=dict(
-                                pk={"S": key},
-                                digest={"S": digest},
-                                result={"S": json.dumps(result)},
-                            ),
-                            ConditionExpression="attribute_not_exists(pk)",
-                        )
-                    },
-                ]
+        writes = changes(s, header, previous)
+        receipt_row = {
+            "pk": {"S": key},
+            "digest": {"S": digest},
+            "result": {"S": json.dumps(result)},
+        }
+        writes.append(
+            records.put(
+                table, receipt_row, ConditionExpression="attribute_not_exists(pk)"
             )
+        )
+        require(len(writes) <= 100, "Too many changes for one transaction")
+        try:
+            db.transact_write_items(TransactItems=writes)
             return result
         except db.exceptions.TransactionCanceledException:
             time.sleep(0.025)
@@ -124,4 +160,31 @@ def execute(m):
 
 
 if __name__ == "__main__":
-    init()
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--migrate",
+        action="store_true",
+        help="Upgrade a backed-up legacy board to separate records",
+    )
+    mode.add_argument(
+        "--status",
+        action="store_true",
+        help="Read storage metadata without creating a table",
+    )
+    args = parser.parse_args()
+    if args.migrate:
+        if not item("board"):
+            raise SystemExit("No board to migrate")
+        migrate()
+    elif not args.status:
+        init()
+    header = item("board")
+    if not header:
+        raise SystemExit("No board found")
+    print(
+        table,
+        header.get("layout", {"S": "legacy"})["S"],
+        "revision",
+        header.get("revision", header.get("rev"))["N"],
+    )

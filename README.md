@@ -36,6 +36,12 @@ In another terminal in the repository run `npm run dev` and open [localhost:5173
 
 DynamoDB Local listens on 127.0.0.1:8042. A named volume persists the board. Stop with `docker compose down`. To rehearse on a clean board, set TABLE to a fresh name **before** initialization and serving, e.g. `$env:TABLE="Practice02"` in PowerShell. Sync the existing queue first. Settings in [.env.example](.env.example) are environment variables.
 
+## Local database
+
+New tables store each case, volunteer, centre and activity event separately in DynamoDB Local. The API still returns a complete board. A report and its retry receipt commit together. The Docker volume is named `kiterelay-data` and survives a normal restart. Removing the volume deletes local data.
+
+Run `python -m api.store --status` with the API's environment to check the table, layout and revision without changing data. Existing `legacy` tables continue working. See [migration and rollback](docs/engineering.md#local-database-upgrade) before choosing to convert one.
+
 ## Try it
 
 1. Compare both plans. Disable Dev or close Garden. The preview never mutates the operational board.

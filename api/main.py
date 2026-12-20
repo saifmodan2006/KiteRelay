@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from mangum import Mangum
 from pydantic import BaseModel, Field
 
-from . import store
+from . import records, store
 from .domain import Command, change
 from .planner import example, plan
 
@@ -16,6 +16,7 @@ app = FastAPI(title="KiteRelay")
 handler = Mangum(app, lifespan="off")
 
 
+@app.exception_handler(records.StorageError)
 @app.exception_handler(BotoCoreError)
 @app.exception_handler(ClientError)
 async def unavailable(request, error):
