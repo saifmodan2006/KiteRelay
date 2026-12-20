@@ -1,12 +1,13 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+const dist = process.argv[2] || "dist";
 const paths = [
   "/",
   "/kite.svg",
   "/scenarios.json",
   "/manifest.webmanifest",
   "/ahmedabad.geojson",
-  ...readdirSync("dist/assets").map((x) => "/assets/" + x),
+  ...readdirSync(`${dist}/assets`).map((x) => "/assets/" + x),
 ];
 const fallback = paths.find((f) => f.includes("uttarayan-mobile-"));
 const desktop = paths.find((f) => f.includes("uttarayan-") && f !== fallback);
@@ -18,13 +19,13 @@ const essentials = paths.filter(
 );
 const version = createHash("sha256")
   .update(JSON.stringify(paths))
-  .update(readFileSync("dist/index.html"))
-  .update(readFileSync("dist/scenarios.json"))
-  .update(readFileSync("dist/ahmedabad.geojson"))
+  .update(readFileSync(`${dist}/index.html`))
+  .update(readFileSync(`${dist}/scenarios.json`))
+  .update(readFileSync(`${dist}/ahmedabad.geojson`))
   .digest("hex")
   .slice(0, 12);
 writeFileSync(
-  "dist/sw.js",
+  `${dist}/sw.js`,
   `
 const cacheName='kite-${version}', files=${JSON.stringify(paths)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(${JSON.stringify(essentials)}))))

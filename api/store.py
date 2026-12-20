@@ -11,7 +11,12 @@ from .domain import change, require
 from .planner import example
 
 table = os.getenv("TABLE", "KiteRelay")
-local = not os.getenv("AWS_LAMBDA_FUNCTION_NAME")
+provider = os.getenv("STORAGE_PROVIDER") or (
+    "dynamodb" if os.getenv("AWS_LAMBDA_FUNCTION_NAME") else "dynamodb_local"
+)
+if provider not in {"dynamodb_local", "dynamodb"}:
+    raise ValueError("Unsupported storage provider for the rescue API")
+local = provider == "dynamodb_local"
 db = boto3.client(
     "dynamodb",
     region_name=os.getenv("AWS_REGION", "ap-south-1"),

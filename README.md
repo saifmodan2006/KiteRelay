@@ -16,7 +16,7 @@ A small bird can go to either centre. Only Garden accepts the raptor. Sending th
 
 ## Live Rescue Command Centre
 
-This local feature branch includes a [two-map comparison](http://127.0.0.1:4173/#Geographical%20lab), [77-second simulation](http://127.0.0.1:4173/#Simulation), [replay](http://127.0.0.1:4173/#Replay) and [operator desk](http://127.0.0.1:4173/#Operations). Use [Windows or Linux setup](docs/zero-cost-setup.md) from this checkout. A fresh main clone lacks these unpushed commits.
+This feature branch includes a [two-map comparison](http://127.0.0.1:4173/#Geographical%20lab), [77-second simulation](http://127.0.0.1:4173/#Simulation), [replay](http://127.0.0.1:4173/#Replay) and [operator desk](http://127.0.0.1:4173/#Operations). Use the [Windows or Linux setup](docs/zero-cost-setup.md) from this checkout.
 
 ![Two dispatch strategies in Ahmedabad](docs/geo/comparison.png)
 
@@ -27,6 +27,10 @@ On the installed Ahmedabad OSRM graph, nearest first assigns one bird over 5.57 
 - [Access limits](docs/privacy.md) · [Verification](docs/testing.md) · [Delivery report](docs/geospatial-report.md)
 
 Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. [Sources and reproduction](docs/geospatial-data.md). All operational data are fictional. Keep the console on loopback. Volunteers can explicitly share a short-lived approximate location. See [sign-in and consent](docs/privacy.md).
+
+## AWS local and Catalyst simulator
+
+The [architecture](docs/architecture.md) documents both environments. Run [the SAM Local exercise](docs/aws-local.md) for a full DynamoDB report, planner decision and reservation verified by a Lambda invocation. The [Catalyst simulator](docs/deployment-catalyst.md) is packaged for AppSail and verified locally. Public hosting is pending [student billing verification](docs/costs.md). See the [storage guarantees](docs/database.md), [security boundaries](docs/security.md) and [Winter Hacks submission kit](docs/hackathon.md).
 
 ## Volunteer phone
 

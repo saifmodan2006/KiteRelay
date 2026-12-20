@@ -135,12 +135,12 @@ road = lru_cache(maxsize=256)(uncached_road)
 pool = ThreadPoolExecutor(max_workers=4)
 
 
-def routing(s, mode, speed):
+def routing(s, mode, speed, *, use_osrm=True):
     from .planner import distance
 
     if mode == "synthetic":
         return distance, {}
-    url = os.getenv("OSRM_URL", "").rstrip("/")
+    url = os.getenv("OSRM_URL", "").rstrip("/") if use_osrm else ""
     private = {tuple(v["geo"]) for v in s["volunteers"] if "expires" in v}
     legs = {}
     pairs = {

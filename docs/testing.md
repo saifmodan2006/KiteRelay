@@ -24,6 +24,10 @@ With the Python environment active and preview running, use node tools/browser-p
 
 The mobile browser test moves from Ahmedabad to Mumbai and checks the world view and withdrawal. Backend tests exercise worldwide fixes, planner exclusion and volunteer login through the HTTPS forwarding boundary. A local stand-in checks the connector lifecycle using a real loopback socket. No public link, AWS endpoint or cellular handset was used.
 
+## Catalyst simulator candidate
+
+`npm run build:catalyst` and `npx playwright test -c catalyst.config.ts` run separately from the rescue desk. The two local browser tests cover the same-origin solver, estimated routes, API isolation, oversized input handling, map attribution, mobile deep links, language selection and an offline reload of the synthetic preset. No public Catalyst URL or physical handset was tested. See [deployment status](deployment-catalyst.md).
+
 ## Website GPS
 
 The web tests cover consent, wake-lock controls, loss of visibility, interrupted uploads, timestamped last-known readings, fresh fixes after reconnecting, offline withdrawal, permission loss, expiry and dispatcher status. They use Chromium with simulated positions, controlled visibility and network events, a clock for expiry and wake-lock substitutes for forced release and unsupported browsers. API tests verify ordering of pause events and samples, stale coordinate removal, routing exclusions and server-side expiry.

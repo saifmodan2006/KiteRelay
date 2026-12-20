@@ -24,6 +24,7 @@ from . import accounts, store
 from .domain import Command, change
 from .geo import Mode, Scenario, point, routing
 from .planner import example, plan
+from .simulation import compare
 
 app = FastAPI(title="KiteRelay")
 app.include_router(accounts.router)
@@ -237,7 +238,7 @@ def command(m: Command, request: Request):
 
 
 @app.post("/api/scenario")
-def compare(
+def scenario(
     m: Scenario,
     mode: Mode = "geographic",
     speed: int = Query(24, ge=5, le=80),
@@ -245,25 +246,7 @@ def compare(
 ):
     if mode == "synthetic":
         raise HTTPException(422, "Use the original lab for Cartesian examples")
-    board = m.board()
-    metric, legs = routing(board, mode, speed)
-    rows = plan(board, 0, False, metric, priority)
-    for row in rows:
-        if row["pick"]:
-            row["why"] = (
-                row["why"].split("Minimum total")[0]
-                + ("Priority, then " if priority else "")
-                + ("minimum distance" if mode == "geographic" else "minimum time")
-                + " at maximum coverage."
-            )
-    return dict(
-        **board,
-        legs=legs,
-        nearest=plan(board, 0, True, metric),
-        relay=rows,
-        mode=mode,
-        speed=speed,
-    )
+    return compare(m, mode, speed, priority)
 
 
 class Preview(BaseModel):

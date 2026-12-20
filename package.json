@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build && node offline.mjs",
+    "build:catalyst": "tsc && vite build --mode catalyst --outDir dist-catalyst && node offline.mjs dist-catalyst",
     "test": "playwright test",
     "lint": "prettier --check src tests/*.ts"
   },

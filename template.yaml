@@ -29,6 +29,7 @@ Resources:
       Environment:
         Variables:
           TABLE: !Ref Board
+          STORAGE_PROVIDER: dynamodb
       Policies:
         - Statement:
             - Effect: Allow

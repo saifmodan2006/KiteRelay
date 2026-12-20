@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-catalyst/
 .venv/
 .env
 __pycache__/
@@ -12,4 +13,8 @@ playwright-report/
 *.mp4
 *.tsbuildinfo
 staging/
+.catalystrc
+.catalyst-build/
+.env.*
+!.env.example
 .mapcache/
