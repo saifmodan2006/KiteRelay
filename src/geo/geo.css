@@ -793,3 +793,53 @@
     width: 27px;
   }
 }
+
+.gpsBadge {
+  background: #20499d;
+  color: white;
+  border-radius: 5px;
+  padding: 2px 5px;
+  margin-right: 4px;
+}
+.phonePortal {
+  max-width: 580px;
+  margin: auto;
+  padding: 16px;
+}
+.phonePortal header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.phonePortal header b {
+  margin-right: auto;
+  font-size: 20px;
+}
+.phonePortal select {
+  width: auto;
+}
+.phonePortal :is(input, select, button) {
+  font-size: 16px;
+  min-height: 44px;
+}
+.phonePortal .fieldDesk {
+  display: flex;
+  flex-direction: column-reverse;
+  margin-top: 16px;
+}
+.phonePortal .fieldDesk section {
+  margin: 0 auto;
+}
+.phonePortal .fieldDesk label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.phonePortal input[type="checkbox"] {
+  width: 22px;
+  flex: none;
+}
+.phonePortal .fieldDesk section:last-child button {
+  width: 100%;
+}

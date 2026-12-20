@@ -460,9 +460,66 @@ function App() {
     </Role.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const mobile = document.documentElement.hasAttribute("data-field");
+function VolunteerPortal() {
+  const account = useSession();
+  const [language, setLanguage] = useState(Number(localStorage.opsLang || 0));
+  const tx = useText(language);
+  useEffect(() => {
+    document.documentElement.lang = ["en", "gu", "hi"][language];
+    document.title =
+      "KiteRelay · " + ["Volunteer", "સ્વયંસેવક", "स्वयंसेवक"][language];
+  }, [language]);
+  return (
+    <Language.Provider value={language}>
+      <main className="phonePortal">
+        <header>
+          <b>KiteRelay</b>
+          <select
+            aria-label="Language"
+            value={language}
+            onChange={(e) => {
+              localStorage.opsLang = e.target.value;
+              setLanguage(+e.target.value);
+            }}
+          >
+            <option value={0}>English</option>
+            <option value={1}>ગુજરાતી</option>
+            <option value={2}>हिन्दी</option>
+          </select>
+          {account.user.role === "volunteer" && (
+            <button onClick={account.logout}>
+              {["Sign out", "બહાર નીકળો", "लॉग आउट"][language]}
+            </button>
+          )}
+        </header>
+        {account.failed && (
+          <p role="alert">
+            {
+              [
+                "Check your Wi-Fi connection.",
+                "વાઇ-ફાઇ જોડાણ ચકાસો.",
+                "वाई-फ़ाई कनेक्शन जाँचें।",
+              ][language]
+            }
+          </p>
+        )}
+        {account.pending ? (
+          <p>{tx("Loading…")}</p>
+        ) : account.user.role === "volunteer" ? (
+          <FieldDesk key={account.user.name} />
+        ) : (
+          <Gate session={account} fieldOnly />
+        )}
+      </main>
+    </Language.Provider>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  mobile ? <VolunteerPortal /> : <App />,
+);
 
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (!mobile && import.meta.env.PROD && "serviceWorker" in navigator) {
   navigator.serviceWorker
     .register("/sw.js")
     .catch((error) => console.warn("Offline shell unavailable", error));

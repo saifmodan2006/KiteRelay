@@ -28,6 +28,10 @@ On the installed Ahmedabad OSRM graph, nearest first assigns one bird over 5.57 
 
 Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. [Sources and reproduction](docs/geospatial-data.md). All operational data are fictional. Keep the console on loopback. Volunteers can explicitly share a short-lived approximate location. See [sign-in and consent](docs/privacy.md).
 
+## Volunteer phone
+
+The optional [Android Wi-Fi portal](docs/mobile.md) connects a volunteer to the laptop dispatcher over HTTPS. The launcher keeps the full board, API and database on loopback. Mobile access is off until explicitly started.
+
 ## Run locally
 
 Use Docker Compose v2, Python 3.12 and Node 24. The browser and API run on the same origin through Vite. No AWS account or paid service is required.

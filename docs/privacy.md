@@ -1,6 +1,6 @@
 # Access and privacy
 
-Use fictional data only. Sign out before handing over a shared browser. Use separate browser profiles for simultaneous roles. Keep all listeners on loopback. Never expose the Vite proxy through a tunnel or public reverse proxy.
+Use fictional data only. Sign out before handing over a shared browser. Use separate browser profiles for simultaneous roles. Keep the full app and data services on loopback. Only the separate [Android volunteer portal](mobile.md) supports a private Wi-Fi address. Never expose the Vite proxy through a tunnel or public reverse proxy.
 
 Reporting accepts a fictional pin rounded to three decimal places. Tracking uses a reference and returns category, status, creation time, optional parent, reduced events and coordinates rounded to two places. It omits descriptions, volunteer coordinates, codes and the board. References can be guessed and rounding alone cannot guarantee anonymity. Heatmaps, replay, resource edits and operational actions belong to the trusted console. Replay omits codes, images, text descriptions and duplicate comparisons. CSV aggregates by area.
 

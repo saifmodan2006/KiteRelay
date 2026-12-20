@@ -358,9 +358,14 @@ export function RescueMap({
   const markers = pins({ ...s, cases: list });
   if (cover && chosen) {
     const v = markers.find((x) => x.id === shift);
-    if (v) v.geo = chosen.p;
+    if (v && !s.volunteers.some((x) => x.id === shift && x.expires))
+      v.geo = chosen.p;
   }
-  if (position && pick?.v) {
+  if (
+    position &&
+    pick?.v &&
+    !s.volunteers.some((x) => x.id === pick.v && x.expires)
+  ) {
     const volunteer = markers.find((x) => x.id === pick.v);
     if (volunteer) {
       volunteer.geo = position;
@@ -440,6 +445,7 @@ export function RescueMap({
             onClick={() => inspect(resource === x.id ? "" : x.id)}
           >
             {tx(x.name.split(" ")[0])} ·{" "}
+            {x.expires && <strong className="gpsBadge">GPS</strong>}
             {tx(
               x.zone
                 ? x.task
@@ -492,7 +498,11 @@ export function RescueMap({
                   " · GPS ±" +
                   r.accuracy +
                   " m · " +
-                  fmt(r.locationUpdatedAt! * 1000)
+                  fmt(r.locationUpdatedAt! * 1000) +
+                  " · " +
+                  r.geo[1].toFixed(3) +
+                  ", " +
+                  r.geo[0].toFixed(3)
                 : t("Simulated position", "અનુકરણનું સ્થાન", "काल्पनिक स्थान")}
             </p>
           ) : (
