@@ -9,6 +9,13 @@ test("strategy, layout, keyboard, accessibility", async ({ page: p }) => {
     if (m.type() === "error") errors.push(m.text());
   });
   await p.goto("/");
+  await p.locator(".hero").waitFor();
+  await click(p, "Nearest first");
+  await expect(p.getByText(/1 of 2 assigned/)).toBeVisible();
+  await p.locator(".switcher").getByText("KiteRelay").click();
+  await expect(p.getByText(/2 of 2 assigned/)).toBeVisible();
+  await click(p, "Open dispatch lab");
+  await p.reload();
   await expect(p.getByText("One more bird gets care.")).toBeVisible();
   await p.keyboard.press("Tab");
   await expect(p.locator(".brand")).toBeFocused();
@@ -24,12 +31,13 @@ test("strategy, layout, keyboard, accessibility", async ({ page: p }) => {
   await click(p, "Reset");
   const issues = new Set<string>();
   for (const [url, selector] of [
-    ["/", ".relay"],
+    ["/", ".hero"],
+    ["/#Dispatch%20lab", ".relay"],
     ["/#Operations", ".decision"],
     ["/#Report%20a%20bird", "textarea"],
     ["/#Resources", ".edit"],
     ["/#Evidence", "meter"],
-    ["/#Activity", ".history"],
+    ["/#Activity", ".empty"],
     ["/#Track", "form"],
   ]) {
     await p.goto(url);
@@ -65,16 +73,23 @@ test("strategy, layout, keyboard, accessibility", async ({ page: p }) => {
           );
         if (
           process.env.SHOTS &&
-          ["/", "/#Operations", "/#Report%20a%20bird"].includes(url)
+          [
+            "/",
+            "/#Dispatch%20lab",
+            "/#Operations",
+            "/#Report%20a%20bird",
+          ].includes(url)
         )
           await p.screenshot({
             path:
               "docs/" +
               (url === "/"
-                ? "lab"
-                : url === "/#Operations"
-                  ? "operations"
-                  : "report") +
+                ? "home"
+                : url === "/#Dispatch%20lab"
+                  ? "lab"
+                  : url === "/#Operations"
+                    ? "operations"
+                    : "report") +
               (width === 390 ? "-mobile" : "") +
               ".png",
             fullPage: true,
@@ -101,6 +116,7 @@ test("duplicate review, rejection, reassignment, exhaustion, handover", async ({
   await click(p, "Confirm assignment");
   await click(p, "Reject");
   await p.getByLabel("Compare routes").selectOption("V2 / Garden");
+  await expect(p.getByText("Would leave KR-102 waiting.")).toBeVisible();
   await click(p, "Confirm assignment");
   await click(p, "Requeue");
   await click(p, "Confirm assignment");
@@ -129,7 +145,7 @@ test("Gujarati offline report and Hindi lost response recovery", async ({
   await p.setViewportSize({ width: 360, height: 800 });
   await p.goto("/");
   await click(p, "Menu");
-  await click(p, "Report a bird");
+  await p.locator("nav").getByRole("button", { name: "Report a bird" }).click();
   await click(p, "ગુજરાતી");
   await p.locator("textarea").fill("ડાળ પર પક્ષી");
   await context.setOffline(true);
@@ -138,7 +154,7 @@ test("Gujarati offline report and Hindi lost response recovery", async ({
   await context.setOffline(false);
   await expect(p.getByText(/અહેવાલ મળ્યો ·/)).toBeVisible();
   await click(p, "Menu");
-  await click(p, "Report a bird");
+  await p.locator("nav").getByRole("button", { name: "Report a bird" }).click();
   await click(p, "हिन्दी");
   await p.locator("textarea").fill("धागे में फंसा");
   const keys: string[] = [];
@@ -180,4 +196,42 @@ test("cached shell restores pending data after an offline reload", async ({
   await expect(p.getByText("Saved on device", { exact: false })).toBeVisible();
   await context.setOffline(false);
   await expect(p.getByText(/Report received/)).toBeVisible();
+});
+test("search, workload filters, quick observations and tracking", async ({
+  page: p,
+  context,
+}) => {
+  await p.goto("/");
+  await p.locator(".actions").getByText("Track report").click();
+  await p.getByPlaceholder("KR-101").fill("kr-101");
+  await click(p, "Look up");
+  await expect(p.getByRole("heading", { name: "KR-101" })).toBeVisible();
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await click(p, "Copy");
+  await expect(p.getByText("Copied")).toBeVisible();
+  expect(await p.evaluate(() => navigator.clipboard.readText())).toBe("KR-101");
+  await click(p, "Report a bird");
+  await click(p, "On the ground");
+  await click(p, "Unable to fly");
+  await expect(p.locator("textarea")).toHaveValue(
+    "On the ground. Unable to fly",
+  );
+  await click(p, "Operations");
+  await p.getByLabel("Find a case").fill("xyz-missing");
+  await click(p, "Clear search");
+  await p.getByLabel("Find a case").fill("KR-102");
+  await expect(p.locator(".case")).toHaveCount(1);
+  await click(p, "Resources");
+  await click(p, "Centres");
+  await expect(p.locator(".edit")).toHaveCount(2);
+  await click(p, "Volunteers");
+  await expect(p.getByText("Asha", { exact: true })).toBeVisible();
+  await click(p, "Evidence");
+  await click(p, "Scarce");
+  await expect(p.locator("meter")).toHaveCount(2);
+  await click(p, "Refresh storage");
+  await expect(p.getByText(/DynamoDB Local/)).toBeVisible();
+  await click(p, "Activity");
+  await p.getByLabel("Search activity").fill("zz-missing");
+  await expect(p.getByText("No matching changes")).toBeVisible();
 });

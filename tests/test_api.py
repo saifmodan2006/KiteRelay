@@ -42,6 +42,23 @@ def send(action, status=200, **kw):
     return res.json()
 
 
+def test_counterfactual():
+    before = store.read()
+    args = dict(version=0, id="KR-101", v="V1", c="Garden")
+    assert client.post("/api/preview", json=args).json() == {
+        "remaining": 0,
+        "waiting": ["KR-102"],
+    }
+    args["c"] = "River"
+    assert client.post("/api/preview", json=args).json() == {
+        "remaining": 1,
+        "waiting": [],
+    }
+    assert store.read() == before
+    send("assign", **args)
+    assert client.post("/api/preview", json=args).status_code == 409
+
+
 def test_optimal():
     s = example(0)
     assert [r["pick"]["c"] for r in plan(s, 0)] == ["River", "Garden"]

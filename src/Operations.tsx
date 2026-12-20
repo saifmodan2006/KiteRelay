@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MapPin, Hospital, UserRound, ArrowRight } from "lucide-react";
 import { Bird } from "./Lab";
 import {
+  api,
   type Board,
   type Report,
   type Resource,
@@ -22,6 +23,48 @@ export function History({ s, id }: { s: Board; id?: string }) {
         </li>
       ))}
     </ol>
+  );
+}
+export function Activity({ s }: { s: Board }) {
+  const [query, set] = useState("");
+  const events = s.events.filter((e) =>
+    [e.id, e.action, e.detail]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <small>Committed events</small>
+      <h1>Activity</h1>
+      <div className="toolrow">
+        <p>Follow every saved change, newest first.</p>
+        <input
+          aria-label="Search activity"
+          placeholder="Reference, action or resource"
+          type="search"
+          value={query}
+          onChange={(e) => set(e.target.value)}
+        />
+      </div>
+      {events.length ? (
+        <History s={{ ...s, events }} />
+      ) : (
+        <section className="empty">
+          <h2>{query ? "No matching changes" : "The activity log is empty"}</h2>
+          <p>
+            {query
+              ? "Try a case number or a different action."
+              : "Submit a report or confirm an assignment to record the first event."}
+          </p>
+          {query ? (
+            <button onClick={() => set("")}>Clear search</button>
+          ) : (
+            <a href="#Operations">Open operations →</a>
+          )}
+        </section>
+      )}
+    </>
   );
 }
 const closed = ["Duplicate", "Completed", "Cancelled"];
@@ -73,7 +116,7 @@ function MapView({
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(24)"
             >
-              <rect width="11" height="8" rx="1" fill="#e0e6da" />
+              <rect width="11" height="8" rx="1" fill="#e8dfd0" />
             </pattern>
           </defs>
           <rect width="100" height="100" fill="url(#streets)" />
@@ -86,7 +129,7 @@ function MapView({
           <path
             d="M29 -5C20 35 56 48 37 105"
             fill="none"
-            stroke="#abced0"
+            stroke="#acc6d7"
             strokeWidth="7"
           />
           <path
@@ -97,7 +140,7 @@ function MapView({
           />
           <polyline
             points={route.map(coord).join(" ")}
-            stroke="#12544a"
+            stroke="#252942"
             strokeDasharray="2 1"
             strokeWidth=".9"
             fill="none"
@@ -147,18 +190,67 @@ function MapView({
     </div>
   );
 }
+function Impact({ s, id, pick }: { s: Board; id: string; pick: Choice }) {
+  const [outcome, show] = useState<{ remaining: number; waiting: string[] }>();
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    let live = true;
+    api<NonNullable<typeof outcome>>("preview", {
+      id,
+      version: s.version,
+      v: pick.v,
+      c: pick.c,
+    })
+      .then((result) => live && show(result))
+      .catch(() => live && fail(true));
+    return () => {
+      live = false;
+    };
+  }, [s.version, id, pick.v, pick.c]);
+  const atRisk = s.plan
+    .filter((x) => x.pick && outcome?.waiting.includes(x.id))
+    .map((x) => x.id);
+  return (
+    <div className="impact" role="status">
+      {failed ? (
+        "Preview unavailable. Check the board before confirming."
+      ) : outcome ? (
+        <>
+          <b>
+            {outcome.remaining + 1} of {s.plan.length} assignable with this
+            route
+          </b>
+          {atRisk.length > 0 && <p>Would leave {atRisk.join(", ")} waiting.</p>}
+          {outcome.waiting.length === 0 && (
+            <p>Every eligible case still has a route.</p>
+          )}
+        </>
+      ) : (
+        "Checking remaining cases…"
+      )}
+    </div>
+  );
+}
 export function Operations({ s, act }: { s: Board; act: Act }) {
+  const [search, find] = useState("");
   const [filter, setFilter] = useState("Active"),
     [id, select] = useState(""),
     [override, setChoice] = useState(""),
     [code, setCode] = useState("");
-  const list = s.cases.filter((b) =>
-    filter === "Closed"
-      ? closed.includes(b.status)
-      : filter === "Review"
-        ? b.status === "Under review"
-        : !closed.includes(b.status),
-  );
+  const list = s.cases
+    .filter((b) =>
+      [b.id, b.zone, b.bird, b.status]
+        .join(" ")
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+    )
+    .filter((b) =>
+      filter === "Closed"
+        ? closed.includes(b.status)
+        : filter === "Review"
+          ? b.status === "Under review"
+          : !closed.includes(b.status),
+    );
   const b = list.find((x) => x.id === id) || list[0],
     r = s.plan.find((x) => x.id === b?.id);
   const key = (o: Choice) => o.v + " / " + o.c;
@@ -177,13 +269,27 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
   }
   return (
     <>
-      <h1>Operations</h1>
+      <small>Coordinator workspace</small>
+      <div className="toolrow">
+        <h1>Operations</h1>
+        <input
+          type="search"
+          aria-label="Find a case"
+          placeholder="Reference, area or bird"
+          value={search}
+          onChange={(e) => {
+            find(e.target.value);
+            choose("");
+          }}
+        />
+      </div>
       <div className="tabs">
         {["Active", "Review", "Closed"].map((x) => (
           <button
             key={x}
             aria-pressed={x === filter}
             onClick={() => {
+              find("");
               setFilter(x);
               choose("");
             }}
@@ -193,7 +299,14 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
         ))}
       </div>
       {!b ? (
-        <p>No cases in this queue.</p>
+        search ? (
+          <div className="empty">
+            No matching cases.{" "}
+            <button onClick={() => find("")}>Clear search</button>
+          </div>
+        ) : (
+          <p>No cases in this queue.</p>
+        )
       ) : (
         <div className="ops">
           <aside>
@@ -290,13 +403,23 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                     </label>
                     {pick && (
                       <>
-                        <p>
-                          {pick === r.pick
-                            ? "Plan leaves " +
-                              s.plan.filter((x) => x !== r && x.pick).length +
-                              " other cases routable."
-                            : "Manual override may displace another case."}
-                        </p>
+                        {pick === r.pick ? (
+                          <div className="impact">
+                            This plan covers{" "}
+                            <b>
+                              {s.plan.filter((x) => x.pick).length} of{" "}
+                              {s.plan.length}
+                            </b>{" "}
+                            eligible cases.
+                          </div>
+                        ) : (
+                          <Impact
+                            key={s.version + b.id + key(pick)}
+                            s={s}
+                            id={b.id}
+                            pick={pick}
+                          />
+                        )}
                         <button
                           className="primary"
                           onClick={() =>
@@ -402,6 +525,19 @@ function Edit({ x, act, now }: { x: Resource; act: Act; now: number }) {
         {x.id} · {x.zone || "Centre"}
       </small>
       <h2>{x.name}</h2>
+      <b className="condition">
+        {!x.open
+          ? "Offline"
+          : x.task
+            ? "On assignment"
+            : now - x.updated >= 3600
+              ? "Needs confirmation"
+              : x.zone
+                ? "Available"
+                : free(x) === 0
+                  ? "At capacity"
+                  : "Accepting birds"}
+      </b>
       <span>
         {now - x.updated >= 3600 ? "Stale · " : ""}
         {stamp(x.updated)}
@@ -416,6 +552,13 @@ function Edit({ x, act, now }: { x: Resource; act: Act; now: number }) {
             free(x) +
             " free"}
       </p>
+      {!x.zone && (
+        <meter
+          aria-label={x.name + " slots in use"}
+          value={x.reserved + x.occupied}
+          max={x.max || 1}
+        />
+      )}
       <label>
         <input
           type="checkbox"
@@ -475,17 +618,31 @@ function Edit({ x, act, now }: { x: Resource; act: Act; now: number }) {
   );
 }
 export function Resources({ s, act }: { s: Board; act: Act }) {
+  const [group, filter] = useState("All");
   return (
     <>
+      <small>Volunteer and centre desk</small>
       <h1>Resources</h1>
       <p>
         Confirm availability every hour to keep a resource eligible. Requeue
         active cases before closing.
       </p>
-      <div className="edits">
-        {[...s.volunteers, ...s.centres].map((x) => (
-          <Edit key={JSON.stringify(x)} x={x} act={act} now={s.now} />
+      <div className="tabs">
+        {["All", "Volunteers", "Centres"].map((g) => (
+          <button key={g} aria-pressed={g === group} onClick={() => filter(g)}>
+            {g}
+          </button>
         ))}
+      </div>
+      <div className="edits">
+        {[...s.volunteers, ...s.centres]
+          .filter(
+            (x) =>
+              group === "All" || (group === "Volunteers" ? x.zone : !x.zone),
+          )
+          .map((x) => (
+            <Edit key={JSON.stringify(x)} x={x} act={act} now={s.now} />
+          ))}
       </div>
     </>
   );

@@ -212,6 +212,7 @@ export function Citizen({
       image: false,
     },
   );
+  const [copied, C] = useState("");
   const [id, I] = useState(localStorage.last || ""),
     [lookup, Q] = useState(id),
     [error, E] = useState(""),
@@ -239,6 +240,17 @@ export function Citizen({
         ))}
       </div>
       <h1>{t[track ? 11 : 0]}</h1>
+      {track && !lookup && (
+        <p>
+          {
+            [
+              "Enter the reference from your report, or try KR-101 to follow a sample case.",
+              "તમારો સંદર્ભ નંબર દાખલ કરો અથવા ઉદાહરણ માટે KR-101 વાપરો.",
+              "अपनी रिपोर्ट का संदर्भ डालें या उदाहरण के लिए KR-101 आज़माएँ।",
+            ][lang]
+          }
+        </p>
+      )}
       {track ? (
         <>
           <form
@@ -249,13 +261,62 @@ export function Citizen({
           >
             <label>
               {t[12]}
-              <input required value={id} onChange={(e) => I(e.target.value)} />
+              <input
+                placeholder="KR-101"
+                required
+                value={id}
+                onChange={(e) => I(e.target.value)}
+              />
             </label>
             <button className="primary">{t[13]}</button>
           </form>
+          <div className="recent">
+            {(JSON.parse(localStorage.references || "[]") as string[])
+              .filter((k) => k !== lookup)
+              .map((k) => (
+                <button
+                  key={k}
+                  onClick={() => {
+                    I(k);
+                    Q(k);
+                  }}
+                >
+                  {k}
+                </button>
+              ))}
+          </div>
           {lookup && (
             <section aria-live="polite">
-              <h2>{lookup}</h2>
+              <div className="reference">
+                <h2>{lookup}</h2>
+                {(b || out.pending.includes(lookup)) && navigator.clipboard && (
+                  <button
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(lookup);
+                        C(lookup);
+                      } catch {
+                        C("error");
+                      }
+                    }}
+                  >
+                    {copied === lookup
+                      ? ["Copied", "કૉપિ થઈ", "कॉपी हुई"][lang]
+                      : ["Copy", "કૉપિ કરો", "कॉपी करें"][lang]}
+                  </button>
+                )}
+              </div>
+              {copied === "error" && (
+                <p role="alert">
+                  {
+                    [
+                      "Select the reference to copy it.",
+                      "સંદર્ભ નંબર પસંદ કરો.",
+                      "संदर्भ संख्या चुनें।",
+                    ][lang]
+                  }
+                </p>
+              )}
               {out.pending.includes(lookup) ? (
                 t[9]
               ) : b ? (
@@ -312,6 +373,14 @@ export function Citizen({
             try {
               await out.save({ ...draft, action: "report", key });
               localStorage.last = ref(key);
+              localStorage.references = JSON.stringify(
+                [
+                  ...new Set([
+                    ref(key),
+                    ...JSON.parse(localStorage.references || "[]"),
+                  ]),
+                ].slice(0, 8),
+              );
               I(ref(key));
               Q(ref(key));
               D({ ...draft, description: "", image: false });
@@ -353,15 +422,42 @@ export function Citizen({
               ))}
             </div>
           </fieldset>
-          <label>
-            {t[6]}
+          <label htmlFor="observations">{t[6]}</label>
+          <div className="suggestions">
+            {[
+              ["Caught in string", "On the ground", "Unable to fly"],
+              ["દોરીમાં ફસાયું", "જમીન પર છે", "ઊડી શકતું નથી"],
+              ["धागे में फँसा", "ज़मीन पर है", "उड़ नहीं पा रहा"],
+            ][lang].map((text) => (
+              <button
+                key={text}
+                type="button"
+                disabled={
+                  draft.description.includes(text) ||
+                  draft.description.length + text.length + 2 > 160
+                }
+                onClick={() =>
+                  D({
+                    ...draft,
+                    description: [draft.description.trim(), text]
+                      .filter(Boolean)
+                      .join(". "),
+                  })
+                }
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+          <div>
             <textarea
+              id="observations"
               required
               maxLength={160}
               value={draft.description}
               onChange={(e) => D({ ...draft, description: e.target.value })}
             />
-          </label>
+          </div>
           <label>
             <input
               type="checkbox"

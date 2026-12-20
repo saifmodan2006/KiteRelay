@@ -3,13 +3,16 @@ import { createRoot } from "react-dom/client";
 import { Menu, Plus, ArrowLeft, RefreshCw } from "lucide-react";
 import { Lab } from "./Lab";
 import { Citizen, useOutbox } from "./Citizen";
-import { History, Operations, Resources } from "./Operations";
+import { Activity, Operations, Resources } from "./Operations";
 import { api, type Board } from "./model";
 import data from "./results.json";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource/noto-sans-gujarati/gujarati-400.css";
 import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+import { Home } from "./Home";
+
 import "./style.css";
+import "./festival.css";
 function Evidence() {
   const [health, H] = useState<{
     storage: string;
@@ -19,19 +22,23 @@ function Evidence() {
     holds: number;
     occupied: number;
   }>();
+  const [reading, busy] = useState(false);
+  const [group, filter] = useState("All");
   const [failed, fail] = useState(false);
   function read() {
+    busy(true);
     fail(false);
     api<NonNullable<typeof health>>("health")
       .then(H)
-      .catch(() => fail(true));
+      .catch(() => fail(true))
+      .finally(() => busy(false));
   }
   useEffect(() => {
     read();
   }, []);
   return (
     <>
-      <small>Benchmark · Seed 2026</small>
+      <small>Evidence · Seed 2026</small>
       <h1>Where capacity matters</h1>
       <section className="evidence">
         <small>Storage inspection · Boto3 GetItem</small>
@@ -50,14 +57,26 @@ function Evidence() {
         ) : (
           <p>Reading…</p>
         )}
-        <button onClick={read}>Refresh storage</button>
+        <button disabled={reading} onClick={read}>
+          <RefreshCw /> {reading ? "Reading storage…" : "Refresh storage"}
+        </button>
       </section>
       <p>
         1,200 simulations · 400 per workload · Same birds, order, distances,
         eligibility and slots in each pair.
       </p>
+      <div className="tabs">
+        {["All", "Normal", "Scarce", "Overloaded"].map((g) => (
+          <button key={g} aria-pressed={g === group} onClick={() => filter(g)}>
+            {g}
+          </button>
+        ))}
+      </div>
       {data
-        .filter((r) => r.name === "KiteRelay")
+        .filter(
+          (r) =>
+            r.name === "KiteRelay" && (group === "All" || group === r.group),
+        )
         .map((r) => (
           <section className="evidence" key={r.group}>
             <h2>{r.group}</h2>
@@ -106,9 +125,10 @@ const pages = [
   "Evidence",
   "Track",
   "Report a bird",
+  "Home",
 ];
 const route = () =>
-  pages.find((p) => p === decodeURI(location.hash.slice(1))) || pages[0];
+  pages.find((p) => encodeURI(p) === location.hash.slice(1)) || "Home";
 function App() {
   const [page, P] = useState(route),
     [menu, M] = useState(false),
@@ -116,6 +136,19 @@ function App() {
     [offline, O] = useState(false),
     [msg, F] = useState("");
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    document.title = page + " · KiteRelay";
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") M(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [page]);
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => F(""), 5500);
+    return () => clearTimeout(t);
+  }, [msg]);
   const go = (p: string) => {
     location.hash = p;
     M(false);
@@ -170,7 +203,11 @@ function App() {
     <>
       <header className="top">
         <div>
-          <button className="brand" onClick={() => go(pages[0])}>
+          <button
+            aria-label="KiteRelay home"
+            className="brand"
+            onClick={() => go("Home")}
+          >
             <img width="38" height="38" src="/kite.svg" alt="" />
             KiteRelay
           </button>
@@ -182,7 +219,7 @@ function App() {
             <Menu /> Menu
           </button>
           <nav className={menu ? "open" : ""}>
-            {pages.map((p) => (
+            {["Home", ...pages.slice(0, 7)].map((p) => (
               <button
                 key={p}
                 aria-current={page === p ? "page" : undefined}
@@ -195,10 +232,14 @@ function App() {
           </nav>
         </div>
       </header>
-      <main inert={saving} aria-busy={saving}>
-        {page !== pages[0] && (
-          <button className="back" onClick={() => go(pages[0])}>
-            <ArrowLeft /> Dispatch lab
+      <main
+        className={page === "Home" ? "landing" : ""}
+        inert={saving}
+        aria-busy={saving}
+      >
+        {page !== "Home" && (
+          <button className="back" onClick={() => go("Home")}>
+            <ArrowLeft /> Home
           </button>
         )}
         {(offline || out.pending.length > 0 || out.error) && (
@@ -219,7 +260,9 @@ function App() {
             {msg} ×
           </button>
         )}
-        {page === pages[0] ? (
+        {page === "Home" ? (
+          <Home go={go} />
+        ) : page === pages[0] ? (
           <Lab go={go} />
         ) : page === pages[4] ? (
           <Evidence />
@@ -233,14 +276,16 @@ function App() {
           <Resources s={s} act={act} />
         ) : (
           <>
-            <h1>Activity</h1>
-            <History s={s} />
+            <Activity s={s} />
           </>
         )}
       </main>
       <footer className="foot">
-        KiteRelay · Ahmedabad, Gujarat · Synthetic demonstration only · No live
-        rescues
+        <b>KiteRelay</b>
+        <span>Ahmedabad, Gujarat · Simulation only</span>
+        <a href="https://github.com/saifmodan2006/KiteRelay">
+          GitHub repository ↗
+        </a>
       </footer>
     </>
   );

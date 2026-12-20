@@ -1,0 +1,3 @@
+# KiteRelay
+
+A festival print and a rescue logbook. The home page combines an illustrated black kite over Ahmedabad with Fraunces display typography, warm paper, ink navy and vermilion. Keep real rescue limitations adjacent to reporting actions. Set Indian-language copy in Noto Sans, interface text and tabular measurements in Inter. Preserve structured operational screens, visible status words, labelled controls and keyboard focus. Use dark ink for the selected route, orange for actions, and warm neutral surfaces. Desktop navigation collapses into a menu on narrow screens. No remote fonts, tiles or decorative motion.

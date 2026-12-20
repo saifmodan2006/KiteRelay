@@ -1,5 +1,6 @@
 import logging
 import time
+from uuid import uuid4
 
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI, HTTPException
@@ -8,7 +9,7 @@ from mangum import Mangum
 from pydantic import BaseModel, Field
 
 from . import store
-from .domain import Command
+from .domain import Command, change
 from .planner import example, plan
 
 app = FastAPI(title="KiteRelay")
@@ -48,6 +49,31 @@ def command(m: Command):
         return store.execute(m)
     except ValueError as e:
         raise HTTPException(409, str(e)) from e
+
+
+class Preview(BaseModel):
+    version: int
+    id: str
+    v: str
+    c: str
+
+
+@app.post("/api/preview")
+def preview(m: Preview):
+    """Plan against a private snapshot. No receipt or reservation is written."""
+    snapshot = store.read()
+    if snapshot["version"] != m.version:
+        raise HTTPException(409, "Board changed. Refresh the plan.")
+    now = int(time.time())
+    try:
+        change(snapshot, Command(key=uuid4(), action="assign", **m.model_dump()), now)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    rows = plan(snapshot, now)
+    return {
+        "remaining": sum(bool(r["pick"]) for r in rows),
+        "waiting": [r["id"] for r in rows if not r["pick"]],
+    }
 
 
 class Lab(BaseModel):

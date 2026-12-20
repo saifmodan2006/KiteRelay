@@ -26,11 +26,13 @@ async function say(line, seconds = 6) {
 const click = (name) => p.getByRole("button", { name, exact: true }).click();
 try {
   await p.goto("/");
-  await p.locator(".relay").waitFor();
+  await p.locator(".hero").waitFor();
   await say(
     "During Uttarayan, kite strings can injure birds.\nKiteRelay simulates the decisions facing a rescue desk in Gujarat.",
     7,
   );
+  await click("Dispatch lab");
+  await p.locator(".relay").waitFor();
   await say(
     "Garden is closer. Send the small bird there first,\nand the raptor loses its only compatible slot.",
     7,
@@ -80,6 +82,13 @@ try {
   await say(
     "The planner maximizes feasible assignments first,\nthen minimizes total simulated distance.",
   );
+  await p.getByLabel("Compare routes").selectOption("V1 / Garden");
+  await p.getByText("Would leave KR-102 waiting.").waitFor();
+  await say(
+    "Previewing a closer route reveals the cost.\nThe raptor would lose its slot. No hold is committed yet.",
+    7,
+  );
+  await p.getByLabel("Compare routes").selectOption("V1 / River");
   await click("Confirm assignment");
   await p.getByRole("button", { name: "Accept", exact: true }).waitFor();
   await click("Resources");

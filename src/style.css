@@ -7,12 +7,12 @@
     "Noto Sans Gujarati",
     "Noto Sans Devanagari",
     sans-serif;
-  color: #172c28;
-  background: #f7f7f2;
-  --green: #146b5a;
-  --line: #d7e1da;
-  --forest: #103b36;
-  --muted: #536862;
+  color: #212637;
+  background: #faf7f1;
+  --accent: #b53818;
+  --line: #ded9d0;
+  --ink: #20263a;
+  --muted: #535765;
   font-variant-numeric: tabular-nums;
 }
 body {
@@ -24,7 +24,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  accent-color: var(--green);
+  accent-color: var(--accent);
 }
 button {
   cursor: pointer;
@@ -46,12 +46,12 @@ button:disabled {
 }
 button:hover:not(:disabled),
 button[aria-pressed="true"] {
-  background: #e0f1e8;
-  color: #0d5547;
-  border-color: var(--green);
+  background: #fff0e3;
+  color: #902910;
+  border-color: var(--accent);
 }
 :focus-visible {
-  outline: 3px solid #c77621;
+  outline: 3px solid #a53712;
   outline-offset: 3px;
 }
 .lucide {
@@ -61,15 +61,15 @@ button[aria-pressed="true"] {
 }
 .primary,
 .primary:hover:not(:disabled) {
-  background: var(--green);
+  background: var(--accent);
   color: white;
   border-color: transparent;
 }
 .primary:hover:not(:disabled) {
-  background: var(--forest);
+  background: var(--ink);
 }
 .top {
-  background: var(--forest);
+  background: var(--ink);
   color: white;
 }
 .top > div,
@@ -104,7 +104,7 @@ header,
 }
 .top button {
   background: none;
-  color: #e2eee9;
+  color: #fffbf4;
   border: none;
   padding: 10px 13px;
 }
@@ -120,12 +120,12 @@ nav {
 }
 nav [aria-current],
 .top button:hover:not(:disabled) {
-  background: #28534b;
+  background: #373d53;
   color: white;
 }
 nav button:last-child {
-  background: #e1f4da;
-  color: #103b36;
+  background: #ffebd8;
+  color: #20263a;
   margin-left: 15px;
 }
 .menu,
@@ -147,7 +147,7 @@ h1 {
   line-height: 1.13;
   letter-spacing: -0.05em;
   margin: 9px 0 11px;
-  color: var(--forest);
+  color: var(--ink);
 }
 h2 {
   font-size: 22px;
@@ -163,7 +163,7 @@ p {
   margin: 9px 0 16px;
 }
 small {
-  color: var(--green);
+  color: var(--accent);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -221,14 +221,14 @@ small {
   font-weight: 550;
 }
 .relay {
-  border-color: #519585;
+  border-color: #393f54;
 }
 .relay header {
-  background: var(--forest);
+  background: var(--ink);
   color: white;
 }
 .relay small {
-  color: #9ce2c6;
+  color: #ffbd87;
 }
 .network {
   position: relative;
@@ -257,9 +257,9 @@ small {
   vertical-align: middle;
 }
 .lane > div.used {
-  background: #eaf6ef;
-  border-color: #b6d9c9;
-  color: var(--green);
+  background: #fff2e6;
+  border-color: #eac1a9;
+  color: var(--accent);
 }
 .lane span,
 .edit span,
@@ -279,7 +279,7 @@ small {
   left: 155px;
   width: calc(100% - 284px);
   height: 100%;
-  color: var(--green);
+  color: var(--accent);
   top: 0;
 }
 .strategy footer {
@@ -290,7 +290,7 @@ small {
   font-weight: 630;
 }
 .relay footer {
-  color: var(--green);
+  color: var(--accent);
 }
 details {
   padding: 0 24px 6px;
@@ -304,9 +304,9 @@ summary {
 .insight {
   margin: 18px 0 30px;
   padding: 16px 20px;
-  background: #e4efe7;
+  background: #f5e9da;
   border-radius: 9px;
-  color: var(--forest);
+  color: var(--ink);
 }
 .tune header {
   border-bottom: 1px solid var(--line);
@@ -366,7 +366,7 @@ textarea,
 select {
   margin: 6px 0 10px;
   width: 100%;
-  border: 1px solid #99afa6;
+  border: 1px solid #aaa59e;
   border-radius: 7px;
   padding: 12px;
   background: white;
@@ -429,7 +429,7 @@ aside {
 }
 .map {
   height: 460px;
-  background: #eff1e9;
+  background: #faf6ee;
   position: relative;
   overflow: hidden;
   border-radius: 12px;
@@ -448,7 +448,7 @@ aside {
   padding: 4px 7px;
   gap: 3px;
   min-height: 36px;
-  border: 1px solid #8cad9c;
+  border: 1px solid #968d80;
 }
 .marker.incident {
   background: #ffe0af;
@@ -456,7 +456,7 @@ aside {
   border-color: #c98637;
 }
 .marker.chosen {
-  background: var(--forest);
+  background: var(--ink);
   color: white;
 }
 .marker.muted {
@@ -506,7 +506,7 @@ time {
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--forest);
+  background: var(--ink);
   color: white;
   z-index: 10;
   min-width: 240px;
@@ -529,7 +529,7 @@ meter {
   font-size: 14px;
 }
 a {
-  color: var(--green);
+  color: var(--accent);
 }
 @media (max-width: 1080px) {
   .top > div {
