@@ -11,3 +11,4 @@ playwright-report/
 *.webm
 *.mp4
 *.tsbuildinfo
+staging/

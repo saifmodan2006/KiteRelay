@@ -1,0 +1,24 @@
+import { defineConfig } from "@playwright/test";
+export default defineConfig({
+  testDir: "tests",
+  workers: 1,
+  timeout: 90000,
+  use: {
+    baseURL: "http://127.0.0.1:4181",
+    viewport: { width: 1366, height: 768 },
+    screenshot: "only-on-failure",
+    video: process.env.RECORD ? "on" : "off",
+  },
+  webServer: [
+    {
+      command: "python -m tests.browser_server",
+      url: "http://127.0.0.1:8045/api/health",
+    },
+    {
+      command:
+        "npm exec vite -- preview --port 4181 --host 127.0.0.1 --strictPort",
+      env: { TEST_API: "1" },
+      url: "http://127.0.0.1:4181",
+    },
+  ],
+});
