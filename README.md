@@ -30,7 +30,7 @@ Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetma
 
 ## Volunteer phone
 
-For locked phones and app switching use the [KiteRelay Android companion](docs/android.md). The browser remains a foreground option. Each native session requires consent and can run for at most one hour.
+The [volunteer website](docs/mobile.md) offers a screen wake lock, automatic reconnection and timestamped last-known positions. Browser sharing is opt-in for up to one hour. Switching apps or locking the screen pauses browser GPS. The dispatcher sees an interruption alert until fresh GPS returns or the session ends.
 
 For separate networks see [mobile-data tracking](docs/remote.md). The optional [Android Wi-Fi portal](docs/mobile.md) connects a volunteer to the laptop dispatcher over HTTPS. The launcher keeps the full board, API and database on loopback. Mobile access is off until explicitly started.
 

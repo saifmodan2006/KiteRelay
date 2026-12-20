@@ -1,6 +1,6 @@
 # Android volunteer access over Wi-Fi
 
-For screen-off sharing use the [Android companion](android.md) with this same HTTPS address and certificate. The instructions below describe the web client.
+These instructions cover the volunteer website. No app installation is required.
 
 The laptop dashboard stays on [Operations](http://127.0.0.1:4173/#Operations). The optional HTTPS listener serves a separate volunteer page. Use it only on trusted Wi-Fi. No cloud service, tunnel, mobile debugging or public DNS is required.
 
@@ -15,7 +15,11 @@ The laptop dashboard stays on [Operations](http://127.0.0.1:4173/#Operations). T
 
 The browser [location API](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/watchPosition) requires a trusted secure context. Transfer only **KiteRelay-Android.crt** directly from the laptop. Never transfer server.key or the credential handoff. Install the public certificate as a temporary user CA in Android security settings. [Google's certificate instructions](https://support.google.com/pixelphone/answer/2844832?hl=en) explain installation and removal. The CA signing key is discarded during generation. The server certificate covers one IP for 30 days. An IP change or expiry requires the new certificate. Do not bypass browser warnings.
 
-Open the printed URL in Chrome, sign in with the individual asha or dev account and opt in to sharing. Allow precise location while using the site. Keep the page visible and the screen awake. Android may suspend background pages. The app accepts worldwide readings with accuracy within 250 m. Outside Ahmedabad only tracking is available. See [mobile data](remote.md) for separate networks. It sends coordinates rounded to three decimal places, so movements under roughly 100 metres may leave the marker unchanged. A stationary phone requests fresh readings. The server expires old readings even if the device disappears.
+Open the printed URL in Chrome, sign in with the individual asha or dev account and opt in to sharing. Allow precise location while using the site. The page requests a [screen wake lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) while sharing. Look for **Screen kept awake**. You can turn it off or retry if the browser releases it. This can use more battery. Keep the tab visible. A wake lock cannot override a manual screen lock or prevent app switching.
+
+If the page is hidden, the GPS signal fails or connectivity drops, check the in-app warning and last successful update. Returning to the visible page with connectivity requests a new reading under the same consent for up to one hour. The website does not upload a backlog. **Stop sharing** cancels further retries for location updates and requires a new opt-in to restart. See [consent and expiry](privacy.md).
+
+The app accepts worldwide readings with accuracy within 250 m. Outside Ahmedabad only tracking is available. See [mobile data](remote.md) for separate networks. It sends coordinates rounded to three decimal places, so movements under roughly 100 metres may leave the marker unchanged. A stationary phone requests fresh readings. The server expires old readings even if the device disappears.
 
 Stop sharing, sign out, close the listener with Ctrl+C and remove the temporary Android CA after testing. The gateway accepts volunteer logins, own assignment actions and location controls. It blocks access to the operational board and replay. See [retention and access](privacy.md).
 

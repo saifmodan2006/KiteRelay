@@ -57,9 +57,13 @@ test("sign in, assignment privacy, consenting GPS and live withdrawal", async ({
   await start.click();
   await expect.poll(async () => (await first()).geo).toEqual([72.538, 23.054]);
   await context.setOffline(true);
-  await expect(start).toBeDisabled();
+  await expect(page.locator(".gpsWarning")).toContainText("Offline");
+  await page.getByRole("button", { name: "Stop sharing" }).click();
   await context.setOffline(false);
   await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect
+    .poll(async () => (await first()).geo, { timeout: 10000 })
+    .toEqual(before.volunteers[0].geo);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect
     .poll(async () => (await first()).geo)

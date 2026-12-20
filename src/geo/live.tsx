@@ -93,6 +93,13 @@ export function useLive(page: string, flash: (m: string) => void) {
           .map((x) => x.name + " · Stale"),
       ];
       if (old) {
+        for (const v of board.volunteers) {
+          const prior = old.volunteers.find((x) => x.id === v.id);
+          if (v.gpsPaused && !prior?.gpsPaused)
+            alert(v.name + " · GPS interrupted");
+          if (prior?.gpsPaused && !v.gpsPaused && v.expires)
+            alert(v.name + " · GPS restored");
+        }
         const past = new Set(warnings(old));
         for (const x of warnings(board)) if (!past.has(x)) alert(x);
       }

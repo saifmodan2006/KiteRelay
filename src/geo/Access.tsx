@@ -2,7 +2,8 @@ import { useText } from "../translate";
 import { useEffect, useRef, useState, createContext } from "react";
 import { lazy, Suspense } from "react";
 const FieldMap = lazy(() => import("./Map"));
-import { api, stamp, type Point } from "../model";
+import { WebTracking } from "./WebTracking";
+import { api, type Point } from "../model";
 
 import { useWords } from "./locale";
 import { MapPin, LockKeyhole } from "lucide-react";
@@ -220,209 +221,45 @@ export function FieldDesk() {
   const [field, set] = useState<Field>(),
     [sync, online] = useState(false),
     [busy, wait] = useState(false);
-  const [sharing, share] = useState(false),
-    [consent, check] = useState(false),
-    [notice, tell] = useState(""),
-    [status, permission] = useState("prompt"),
-    [fix, last] = useState<{
-      accuracy: number;
-      time: number;
-      rounded: string;
-      expires: number;
-    }>();
-  const renewal = useRef<number | undefined>(undefined);
-  const watch = useRef<number | undefined>(undefined),
-    token = useRef(""),
-    epoch = useRef(0);
-  const [now, tick] = useState(Date.now());
+  const [notice, tell] = useState("");
+  const version = useRef(0);
   async function refresh() {
-    try {
-      set(await api<Field>("field"));
-      online(true);
-    } catch {
+    const n = ++version.current;
+    if (!navigator.onLine) {
       online(false);
-      stop();
+      return;
     }
-  }
-  function withdraw(key: string) {
-    if (key)
-      void fetch("/api/stop", {
-        method: "POST",
-        keepalive: true,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ consent: key }),
-      }).catch(() => {});
-  }
-  function stop(message = "") {
-    epoch.current++;
-    if (watch.current !== undefined)
-      navigator.geolocation.clearWatch(watch.current);
-    watch.current = undefined;
-    window.clearInterval(renewal.current);
-    withdraw(token.current);
-    token.current = "";
-    check(false);
-    share(false);
-    last(undefined);
-    tell(message);
+    try {
+      const data = await api<Field>("field");
+      if (n === version.current) {
+        set(data);
+        online(true);
+      }
+    } catch {
+      if (n === version.current) online(false);
+    }
   }
   useEffect(() => {
     const lost = () => {
+      version.current++;
       online(false);
-      stop(
-        t(
-          "Offline. Sharing stopped.",
-          "ઓફલાઇન. સ્થાન આપવાનું બંધ.",
-          "ऑफ़लाइन। स्थान साझा करना बंद।",
-        ),
-      );
     };
-    const leave = () => stop();
-    const revoke = () => {
-      if (token.current || watch.current !== undefined) stop();
+    const resume = () => {
+      if (document.visibilityState === "visible") void refresh();
     };
-    window.addEventListener("kr-logout", revoke);
-    window.addEventListener("kr-expired", revoke);
-    const timer = setInterval(refresh, 6000),
-      clock = setInterval(() => tick(Date.now()), 1000);
-    let state: PermissionStatus | undefined,
-      active = true;
-    function update() {
-      permission(state?.state || "prompt");
-      if (state?.state === "denied")
-        stop(t("Permission denied", "પરવાનગી નથી", "अनुमति नहीं मिली"));
-    }
-    navigator.permissions
-      ?.query({ name: "geolocation" })
-      .then((r) => {
-        if (active) {
-          state = r;
-          state.addEventListener("change", update);
-          update();
-        }
-      })
-      .catch(() => {});
     void refresh();
+    const timer = setInterval(refresh, 6000);
     window.addEventListener("offline", lost);
-    window.addEventListener("pagehide", leave);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", resume);
     return () => {
-      active = false;
-      state?.removeEventListener("change", update);
+      version.current++;
       clearInterval(timer);
-      clearInterval(clock);
       window.removeEventListener("offline", lost);
-      window.removeEventListener("pagehide", leave);
-      window.removeEventListener("kr-logout", revoke);
-      window.removeEventListener("kr-expired", revoke);
-      stop();
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", resume);
     };
   }, []);
-  async function start() {
-    if (!navigator.geolocation) {
-      tell(t("GPS unavailable", "GPS ઉપલબ્ધ નથી", "GPS उपलब्ध नहीं"));
-      return;
-    }
-    if (!consent || sharing || !navigator.onLine) return;
-    const id = ++epoch.current;
-    share(true);
-    tell("");
-    try {
-      const r = await api<{ consent: string; ttl: number }>("consent", {});
-      if (epoch.current !== id) {
-        withdraw(r.consent);
-        return;
-      }
-      token.current = r.consent;
-      let sent = 0,
-        sending = false;
-      const submit = async (pos: GeolocationPosition) => {
-        if (epoch.current !== id || sending || Date.now() - sent < 5000) return;
-        const { longitude, latitude, accuracy } = pos.coords;
-        if (accuracy > 250 || accuracy <= 0) {
-          tell(
-            t(
-              "Waiting for better accuracy. Enable precise location.",
-              "વધુ ચોકસાઈની રાહ છે. ચોક્કસ સ્થાન ચાલુ કરો.",
-              "बेहतर सटीकता की प्रतीक्षा है। सटीक स्थान चालू करें।",
-            ),
-          );
-          return;
-        }
-        tell("");
-        sent = Date.now();
-        sending = true;
-        try {
-          const { expires } = await api<{ expires: number }>("position", {
-            consent: r.consent,
-            geo: [+longitude.toFixed(3), +latitude.toFixed(3)],
-            accuracy,
-            timestamp: pos.timestamp / 1000,
-          });
-          if (epoch.current === id)
-            last({
-              time: pos.timestamp / 1000,
-              rounded: latitude.toFixed(3) + ", " + longitude.toFixed(3),
-              accuracy,
-              expires,
-            });
-        } catch {
-          if (epoch.current === id)
-            stop(
-              t(
-                "Update failed. Sharing stopped.",
-                "અપડેટ નિષ્ફળ. સ્થાન આપવાનું બંધ.",
-                "अपडेट विफल। साझा करना बंद।",
-              ),
-            );
-        } finally {
-          sending = false;
-        }
-      };
-      const denied = (error: GeolocationPositionError) => {
-        if (epoch.current === id && error.code === error.PERMISSION_DENIED)
-          stop(
-            t(
-              "GPS unavailable or denied",
-              "GPS ઉપલબ્ધ નથી અથવા પરવાનગી નથી",
-              "GPS अनुपलब्ध या अनुमति नहीं मिली",
-            ),
-          );
-      };
-      const options = {
-        enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 15000,
-      };
-      watch.current = navigator.geolocation.watchPosition(
-        submit,
-        denied,
-        options,
-      );
-      // Stationary devices may not emit watch events. Never re-send an old fix.
-      const interval = Math.min(15000, r.ttl * 400);
-      renewal.current = window.setInterval(() => {
-        if (
-          epoch.current === id &&
-          !sending &&
-          Date.now() - sent >= interval - 500 &&
-          document.visibilityState === "visible"
-        )
-          navigator.geolocation.getCurrentPosition(submit, denied, {
-            ...options,
-            timeout: interval - 500,
-          });
-      }, interval);
-    } catch {
-      if (epoch.current === id)
-        stop(
-          t(
-            "Sharing unavailable. Check other sessions.",
-            "અન્ય સત્ર ચકાસો.",
-            "अन्य सत्र जाँचें।",
-          ),
-        );
-    }
-  }
   const b = field?.task;
   return (
     <div className="fieldDesk">
@@ -510,9 +347,9 @@ export function FieldDesk() {
         <h2>{t("Device location", "ઉપકરણનું સ્થાન", "डिवाइस का स्थान")}</h2>
         <p>
           {t(
-            "Dispatchers and administrators can see your approximate position (about 100 m). Each fix replaces the last and expires within two minutes. No location history. Leaving this view stops sharing.",
-            "સંયોજક અને સંચાલક અંદાજિત સ્થાન (લગભગ ૧૦૦ મીટર) જોઈ શકે છે. નવું સ્થાન જૂનાને બદલે છે અને બે મિનિટમાં ભૂંસાઈ જાય છે. ઇતિહાસ રહેતો નથી. અહીંથી નીકળતાં શેરિંગ બંધ થશે.",
-            "समन्वयक और प्रशासक अनुमानित स्थान (लगभग 100 मीटर) देख सकते हैं। नया स्थान पुराने को बदलता है और दो मिनट में मिटता है। इतिहास नहीं रखा जाता। यह पृष्ठ छोड़ने पर साझा करना बंद होगा।",
+            "Dispatchers and administrators can see your approximate position (about 100 m). Each fix replaces the last and expires within two minutes. No location history. Last known readings are labelled during interruptions.",
+            "સંયોજક અને સંચાલક અંદાજિત સ્થાન (લગભગ ૧૦૦ મીટર) જોઈ શકે છે. નવું સ્થાન જૂનાને બદલે છે અને બે મિનિટમાં ભૂંસાઈ જાય છે. ઇતિહાસ રહેતો નથી. વિક્ષેપ વખતે છેલ્લું સ્થાન બતાવાશે.",
+            "समन्वयक और प्रशासक अनुमानित स्थान (लगभग 100 मीटर) देख सकते हैं। नया स्थान पुराने को बदलता है और दो मिनट में मिटता है। इतिहास नहीं रखा जाता। रुकावट के दौरान अंतिम ज्ञात स्थान दिखेगा।",
           )}
         </p>
         {document.documentElement.hasAttribute("data-relay") && (
@@ -524,67 +361,7 @@ export function FieldDesk() {
             )}
           </p>
         )}
-        <p>
-          {t("Permission", "પરવાનગી", "अनुमति")} ·{" "}
-          {status === "granted"
-            ? t("Granted", "મંજૂર", "स्वीकृत")
-            : status === "denied"
-              ? t("Denied", "નામંજૂર", "अस्वीकृत")
-              : t("Ask", "પૂછો", "पूछें")}
-        </p>
-        {sharing ? (
-          <>
-            <p>
-              {t(
-                "Keep this page open and your screen awake. Outside Ahmedabad, only tracking is available.",
-                "આ પાનું ખુલ્લું અને સ્ક્રીન ચાલુ રાખો. અમદાવાદ બહાર ફક્ત સ્થાન જોઈ શકાય છે.",
-                "पेज खुला और स्क्रीन चालू रखें। अहमदाबाद के बाहर केवल स्थान देखा जा सकता है।",
-              )}
-            </p>
-            <strong className="sharing" role="status">
-              {t(
-                "Location sharing on",
-                "સ્થાન શેર થઈ રહ્યું છે",
-                "स्थान साझा करना चालू",
-              )}
-            </strong>
-            <p>
-              {fix && fix.expires * 1000 > now
-                ? "GPS ±" +
-                  Math.ceil(fix.accuracy) +
-                  " m · " +
-                  stamp(fix.time) +
-                  " · " +
-                  fix.rounded
-                : t(
-                    "Waiting for a fresh fix",
-                    "નવા સ્થાનની રાહ",
-                    "नए स्थान की प्रतीक्षा",
-                  )}
-            </p>
-            <button className="primary" onClick={() => stop()}>
-              {t("Stop sharing", "શેર કરવાનું બંધ કરો", "साझा करना बंद करें")}
-            </button>
-          </>
-        ) : (
-          <>
-            <label>
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => check(e.target.checked)}
-              />
-              {t(
-                "I consent to sharing my approximate location",
-                "હું અંદાજિત સ્થાન શેર કરવા સંમત છું",
-                "मैं अनुमानित स्थान साझा करने के लिए सहमत हूँ",
-              )}
-            </label>
-            <button disabled={!consent || !sync} onClick={start}>
-              {t("Start sharing", "શેર કરવાનું શરૂ કરો", "साझा करना शुरू करें")}
-            </button>
-          </>
-        )}
+        <WebTracking connected={sync} />
         {notice && <p role="alert">{notice}</p>}
       </section>
     </div>

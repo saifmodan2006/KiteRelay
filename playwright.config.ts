@@ -2,7 +2,13 @@ import { defineConfig } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 process.env.KR_TEST_PASSWORD ??= randomUUID();
 export default defineConfig({
-  testMatch: ["flow.spec.ts", "geo.spec.ts", "roles.spec.ts", "mobile.spec.ts"],
+  testMatch: [
+    "flow.spec.ts",
+    "geo.spec.ts",
+    "roles.spec.ts",
+    "mobile.spec.ts",
+    "webgps.spec.ts",
+  ],
   testDir: "tests",
   workers: 1,
   timeout: 90000,

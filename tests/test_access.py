@@ -233,3 +233,63 @@ def test_native_shift_is_bounded_and_revocable():
     )
     assert not phone.post("/api/consent", json={}).json()["background"]
     assert "shareUntil" not in session
+    phone.post("/api/logout")
+
+
+def test_web_interruption_and_last_known_privacy():
+    phone = sign("asha")
+    grant = phone.post("/api/consent", json={"web": True}).json()
+    entry = accounts.sessions[phone.cookies[accounts.cookie]]
+    assert grant["until"] - entry["last"] == 3600
+    body = dict(
+        consent=grant["consent"],
+        seq=1,
+        geo=[72.5715, 23.0555],
+        accuracy=12,
+        timestamp=time.time(),
+    )
+    assert phone.post("/api/position", json=body).status_code == 200
+    assert (
+        phone.post("/api/pause", json=dict(consent=grant["consent"], seq=2)).status_code
+        == 200
+    )
+    state = client.get("/api/state?mode=road").json()
+    volunteer = state["volunteers"][0]
+    assert volunteer["gpsPaused"] and volunteer["locationUpdatedAt"] == int(
+        body["timestamp"]
+    )
+    assert all(not key.startswith("V1/") for key in state["legs"])
+    assert (
+        client.post(
+            "/api/preview",
+            json=dict(id="KR-101", v="V1", c="River", version=state["version"]),
+        ).status_code
+        == 409
+    )
+    entry["last"] -= 6
+    assert phone.post("/api/position", json=body).status_code == 409
+    assert phone.post("/api/position", json={**body, "seq": 3}).status_code == 200
+    assert not phone.post(
+        "/api/pause", json=dict(consent=grant["consent"], seq=2)
+    ).json()["paused"]
+    entry["last"] -= grant["pauseAfter"] + 1
+    assert accounts.locations()[1]["V1"]["gpsPaused"]
+    entry["fix"]["expires"] = time.time() - 1
+    assert accounts.locations()[1]["V1"] == {"gpsPaused": True}
+    assert "locationUpdatedAt" not in client.get("/api/state").json()["volunteers"][0]
+    assert (
+        phone.post(
+            "/api/position",
+            json={**body, "seq": 4, "timestamp": time.time() - grant["pauseAfter"] - 1},
+        ).status_code
+        == 409
+    )
+    assert (
+        phone.post(
+            "/api/position", json={**body, "seq": 4, "timestamp": time.time()}
+        ).status_code
+        == 200
+    )
+    entry["shareUntil"] = time.time() - 1
+    assert accounts.locations()[1] == {}
+    assert phone.post("/api/position", json={**body, "seq": 5}).status_code == 403

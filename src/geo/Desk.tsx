@@ -310,6 +310,9 @@ export function RescueMap({
 }) {
   const tx = useText();
   const t = useWords();
+  const connection = useContext(Live);
+  const interrupted = (v: { gpsPaused?: boolean; expires?: number }) =>
+    !!v.gpsPaused || (!connection.online && !!v.expires);
   const [analytics, expandAnalytics] = useState(false);
   const [history, trend] = useState<Board[]>([]);
   useEffect(() => {
@@ -355,7 +358,13 @@ export function RescueMap({
         : before,
     [s, category, summary, limit, cover, shift, target],
   );
-  const markers = pins({ ...s, cases: list });
+  const markers = pins({
+    ...s,
+    cases: list,
+    volunteers: s.volunteers.map((v) =>
+      interrupted(v) ? { ...v, gpsPaused: true } : v,
+    ),
+  });
   if (cover && chosen) {
     const v = markers.find((x) => x.id === shift);
     if (v && !s.volunteers.some((x) => x.id === shift && x.expires))
@@ -419,10 +428,30 @@ export function RescueMap({
           />
         )}
       </div>
+      {s.volunteers.filter(interrupted).map((v) => (
+        <div key={v.id} className="gpsWarning" role="alert">
+          <b>
+            {v.name} · {tx("GPS interrupted")}
+          </b>
+          <div>
+            {v.expires
+              ? tx("Last known") +
+                " · " +
+                fmt(v.locationUpdatedAt! * 1000) +
+                " IST · " +
+                v.geo[1].toFixed(3) +
+                ", " +
+                v.geo[0].toFixed(3)
+              : tx("No current location")}
+          </div>
+        </div>
+      ))}
       {r?.outsideArea ? (
         <section className="worldFix">
           <header>
-            <strong>{r.name} · GPS</strong>
+            <strong>
+              {r.name} · {interrupted(r) ? tx("Last known") : "GPS"}
+            </strong>
             <button onClick={() => inspect("")}>
               {t("Back to Ahmedabad", "અમદાવાદ પર પાછા જાઓ", "अहमदाबाद पर लौटें")}
             </button>
@@ -477,7 +506,11 @@ export function RescueMap({
             onClick={() => inspect(resource === x.id ? "" : x.id)}
           >
             {tx(x.name.split(" ")[0])} ·{" "}
-            {x.expires && <strong className="gpsBadge">GPS</strong>}
+            {interrupted(x) ? (
+              <strong className="pausedBadge">{tx("Paused")}</strong>
+            ) : (
+              x.expires && <strong className="gpsBadge">GPS</strong>
+            )}
             {tx(
               x.zone
                 ? x.task
@@ -499,24 +532,28 @@ export function RescueMap({
           </button>
           <b>
             {tx(r.name)} ·{" "}
-            {r.outsideArea
-              ? t("Outside Ahmedabad", "અમદાવાદ બહાર", "अहमदाबाद से बाहर")
-              : loc(r.geo)}
+            {r.gpsPaused && !r.expires
+              ? tx("No current location")
+              : r.outsideArea
+                ? t("Outside Ahmedabad", "અમદાવાદ બહાર", "अहमदाबाद से बाहर")
+                : loc(r.geo)}
           </b>
           <div>
             {tx(r.supports.join(" / "))} ·{" "}
             {tx(
-              r.outsideArea
-                ? "outside service area"
-                : r.open
-                  ? s.now - r.updated >= 3600
-                    ? "Stale"
-                    : r.task || "Open"
-                  : "Offline",
+              interrupted(r)
+                ? "GPS interrupted"
+                : r.outsideArea
+                  ? "outside service area"
+                  : r.open
+                    ? s.now - r.updated >= 3600
+                      ? "Stale"
+                      : r.task || "Open"
+                    : "Offline",
             )}{" "}
             · {fmt(r.updated * 1000)} IST
           </div>
-          {current && !r.outsideArea && (
+          {current && !r.outsideArea && !interrupted(r) && (
             <div>
               {km(r.geo, current.geo).toFixed(2)}
               {tx(" km · ~ ")}
@@ -526,21 +563,25 @@ export function RescueMap({
           )}
           {r.zone ? (
             <p>
-              {r.expires
-                ? t(
-                    "Shared approximate location",
-                    "શેર કરેલું અંદાજિત સ્થાન",
-                    "साझा अनुमानित स्थान",
-                  ) +
-                  " · GPS ±" +
-                  r.accuracy +
-                  " m · " +
-                  fmt(r.locationUpdatedAt! * 1000) +
-                  " · " +
-                  r.geo[1].toFixed(3) +
-                  ", " +
-                  r.geo[0].toFixed(3)
-                : t("Simulated position", "અનુકરણનું સ્થાન", "काल्पनिक स्थान")}
+              {r.gpsPaused && !r.expires
+                ? tx("No current location")
+                : r.expires
+                  ? (interrupted(r)
+                      ? tx("Last known")
+                      : t(
+                          "Shared approximate location",
+                          "શેર કરેલું અંદાજિત સ્થાન",
+                          "साझा अनुमानित स्थान",
+                        )) +
+                    " · GPS ±" +
+                    r.accuracy +
+                    " m · " +
+                    fmt(r.locationUpdatedAt! * 1000) +
+                    " · " +
+                    r.geo[1].toFixed(3) +
+                    ", " +
+                    r.geo[0].toFixed(3)
+                  : t("Simulated position", "અનુકરણનું સ્થાન", "काल्पनिक स्थान")}
             </p>
           ) : (
             <>

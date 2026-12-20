@@ -148,7 +148,11 @@ def routing(s, mode, speed):
         for b in s["cases"]
         if b["status"] not in ("Completed", "Duplicate", "Cancelled")
         for x, y in (
-            [(v, b) for v in s["volunteers"] if not v.get("outsideArea")]
+            [
+                (v, b)
+                for v in s["volunteers"]
+                if not v.get("outsideArea") and not v.get("gpsPaused")
+            ]
             + [(b, c) for c in s["centres"]]
         )
     }

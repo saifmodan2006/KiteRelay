@@ -76,7 +76,7 @@ export function estimate(a: Point, b: Point, speed: number): Leg {
 export function legs(s: Board, b: Report, v?: string, c?: string) {
   const a = s.volunteers.find((x) => x.id === v),
     z = s.centres.find((x) => x.id === c);
-  if (!a || !z || a.outsideArea) return [];
+  if (!a || !z || a.gpsPaused || a.outsideArea) return [];
   return [
     s.legs?.[a.id + "/" + b.id] || estimate(a.geo, b.geo, s.speed || 24),
     s.legs?.[b.id + "/" + z.id] || estimate(b.geo, z.geo, s.speed || 24),
@@ -101,6 +101,7 @@ export function at(route: Leg[], fraction: number) {
 }
 export const minutes = (seconds: number) => Math.ceil(seconds / 60);
 export const open = (r: Resource, now: number) =>
+  !r.gpsPaused &&
   !r.outsideArea &&
   r.open &&
   !r.task &&
@@ -132,18 +133,24 @@ export function pins(s: Board): Pin[] {
       tone: b.status === "Reported" ? b.priority || "Normal" : b.status,
     })),
     ...s.volunteers
-      .filter((v) => !v.outsideArea)
+      .filter((v) => !v.outsideArea && (!v.gpsPaused || v.expires))
       .map((v): Pin => ({
         id: v.id,
         geo: v.geo,
         kind: "volunteer",
-        label: v.id + (v.expires ? " GPS" : ""),
+        label: v.id + (v.gpsPaused ? " · Last known" : v.expires ? " GPS" : ""),
         title:
           v.name +
           " · " +
           (v.task ||
             (!v.open ? "Offline" : open(v, s.now) ? "Available" : "Stale")),
-        tone: v.task ? "Assigned" : open(v, s.now) ? "Available" : "Closed",
+        tone: v.gpsPaused
+          ? "Closed"
+          : v.task
+            ? "Assigned"
+            : open(v, s.now)
+              ? "Available"
+              : "Closed",
       })),
     ...s.centres.map((c): Pin => ({
       id: c.id,

@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 dist = Path(__file__).resolve().parents[1] / "dist"
 cookie = "__Host-kr_field"
 reads = {"session", "field"}
-writes = {"login", "logout", "consent", "position", "stop", "command"}
+writes = {"login", "logout", "consent", "position", "pause", "stop", "command"}
 
 
 def certificates(directory, address):
@@ -120,7 +120,7 @@ def gateway(interface, port=8443, backend=8043, *, relay_host=None):
         response.headers.update(
             {
                 "Cache-Control": "no-store",
-                "Permissions-Policy": "geolocation=(self)",
+                "Permissions-Policy": "geolocation=(self), screen-wake-lock=(self)",
                 "X-Content-Type-Options": "nosniff",
                 "Referrer-Policy": "no-referrer",
                 "Content-Security-Policy": "default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",

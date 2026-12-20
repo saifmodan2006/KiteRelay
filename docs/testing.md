@@ -24,6 +24,10 @@ With the Python environment active and preview running, use node tools/browser-p
 
 The mobile browser test moves from Ahmedabad to Mumbai and checks the world view and withdrawal. Backend tests exercise worldwide fixes, planner exclusion and volunteer login through the HTTPS forwarding boundary. A local stand-in checks the connector lifecycle using a real loopback socket. No public link, AWS endpoint or cellular handset was used.
 
+## Website GPS
+
+The web tests cover consent, wake-lock controls, loss of visibility, interrupted uploads, timestamped last-known readings, fresh fixes after reconnecting, offline withdrawal, permission loss, expiry and dispatcher status. They use Chromium with simulated positions, controlled visibility and network events, a clock for expiry and wake-lock substitutes for forced release and unsupported browsers. API tests verify ordering of pause events and samples, stale coordinate removal, routing exclusions and server-side expiry.
+
 ## Android volunteer tests
 
 The optional [Android emulator exercise](android.md) uses an isolated database, temporary credentials, the real HTTPS gateway and injected GPS positions. It runs separately from Pytest and Playwright.
@@ -32,7 +36,7 @@ The optional [Android emulator exercise](android.md) uses an isolated database, 
 
 ## Results
 
-- Original baseline passed 9 Python tests and 5 Playwright tests. The routing, access and mobile suite runs 26 Python tests and 13 Playwright tests. Set OSRM_URL as described in [setup](zero-cost-setup.md) for real road assertions. Leave it unset to exercise fallback. Test accounts and tables are isolated. Browser tests use simulated GPS and check withdrawal, offline consent reset and Gujarati and Hindi layouts from 320 to 1440 pixels. One additional recording test passed on the capture build. No skipped tests. The original scenario results matched all non-timing fields of src/results.json after regeneration.
+- Original baseline passed 9 Python tests and 5 Playwright tests. The routing, access and mobile suite runs 27 Python tests and 16 Playwright tests. Set OSRM_URL as described in [setup](zero-cost-setup.md) for real road assertions. Leave it unset to exercise fallback. Test accounts and tables are isolated. Browser tests use simulated GPS and check withdrawal, offline consent reset and Gujarati and Hindi layouts from 320 to 1440 pixels. One additional recording test passed on the capture build. No skipped tests. The original scenario results matched all non-timing fields of src/results.json after regeneration.
 - Python covers the original assignment and capacity races, duplicate retries, invalid transitions, handover, discharge, stale resources, Lambda adapter and exhaustive optimization. Added tests cover coordinates, fallback, rejected geometry, simulated OSRM responses, event delivery, origin rejection, private data filtering, scenario isolation, pack regeneration, replay and exhaustive distance/time objectives with and without priority.
 - Browser coverage includes keyboard focus, synthetic lab controls, citizen reporting, stale retry and lost reply, bilingual outbox recovery, reload without connectivity, filters, tracking, capacity workflow, synchronized maps, edits, replay at 10×, map selection across windows, aggregate CSV download, engine switch, measurement, device-area lookup with simulated permission, context fallback and a failed base fetch. A playback timing regression was fixed by clamping elapsed frame time to zero.
 - Widths in the original layout suite were 320, 360, 390, 412, 768, 1024, 1366, 1440 and 1920 CSS pixels. axe checks at 390 and 1366 on the original screens plus a wide comparison passed their configured tags. This does not certify every panel, dark theme, translation, screen reader or physical device.

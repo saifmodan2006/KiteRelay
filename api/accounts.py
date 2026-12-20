@@ -90,12 +90,23 @@ def local(req):
         return False
 
 
+def pause_after():
+    return min(35, ttl * 0.65)
+
+
 def expire():
     global revision
     now = time.time()
     for sid, item in list(sessions.items()):
         if item.get("shareUntil", float("inf")) <= now:
             clear(item)
+        if (
+            item.get("web")
+            and not item.get("paused")
+            and now - item["last"] >= pause_after()
+        ):
+            item["paused"] = True
+            revision += 1
         if item.get("fix") and (item["fix"]["expires"] <= now or item["until"] <= now):
             item.pop("fix")
             revision += 1
@@ -170,7 +181,7 @@ def login(data: Login, request: Request, response: Response):
 def revoke(request):
     global revision
     old = sessions.pop(request.cookies.get(cookie), None)
-    if old and "fix" in old:
+    if old and ("fix" in old or old.get("paused")):
         revision += 1
 
 
@@ -209,6 +220,7 @@ def field(request: Request):
 class Sharing(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     background: bool = False
+    web: bool = False
 
 
 @router.post("/consent")
@@ -229,16 +241,28 @@ def begin(request: Request, grant: Sharing | None = None):
         item["consent"] = secrets.token_urlsafe(20)
         item["last"] = time.time()
         background = bool(grant and grant.background)
-        if background:
+        if grant and grant.web:
+            item["web"] = True
+            item["seq"] = 0
+        if background or item.get("web"):
             item["shareUntil"] = min(item["until"], item["last"] + 3600)
-        return dict(consent=item["consent"], ttl=ttl, background=background)
+        return dict(
+            consent=item["consent"],
+            ttl=ttl,
+            background=background,
+            until=item.get("shareUntil"),
+            pauseAfter=pause_after(),
+        )
 
 
 def clear(item):
     global revision
     item.pop("consent", None)
     item.pop("shareUntil", None)
-    if item.pop("fix", None):
+    item.pop("web", None)
+    item.pop("seq", None)
+    paused = item.pop("paused", False)
+    if item.pop("fix", None) or paused:
         revision += 1
 
 
@@ -247,7 +271,26 @@ class Consent(BaseModel):
     consent: str = Field(max_length=64)
 
 
+class Pause(Consent):
+    seq: int = Field(gt=0)
+
+
+@router.post("/pause")
+def pause(data: Pause, request: Request):
+    global revision
+    with lock:
+        item = require(request, "volunteer")
+        if not item.get("web") or item.get("consent") != data.consent:
+            raise HTTPException(403, "Location sharing is off")
+        if data.seq > item["seq"]:
+            item["seq"] = data.seq
+            item["paused"] = True
+            revision += 1
+        return {"paused": bool(item.get("paused"))}
+
+
 class Fix(Consent):
+    seq: int = Field(default=0, ge=0)
     geo: tuple[float, float]
     accuracy: float = Field(gt=0, le=250)
     timestamp: float = Field(allow_inf_nan=False)
@@ -268,6 +311,11 @@ def position(data: Fix, request: Request):
             raise HTTPException(422, "Invalid location")
         if item.get("fix") and now - item["last"] < 4:
             raise HTTPException(429, "Too frequent")
+        if item.get("web"):
+            if data.seq <= item["seq"] or now - data.timestamp >= pause_after():
+                raise HTTPException(409, "Fresh reading required")
+            item["seq"] = data.seq
+            item["paused"] = False
         item["fix"] = dict(
             geo=[round(x, 3) for x in data.geo],
             outsideArea=not valid(data.geo),
@@ -303,12 +351,20 @@ def locations():
     with lock:
         expire()
         return revision, {
-            x["volunteer"]: x["fix"] for x in sessions.values() if "fix" in x
+            x["volunteer"]: {
+                **x.get("fix", {}),
+                **({"gpsPaused": True} if x.get("paused") else {}),
+            }
+            for x in sessions.values()
+            if "fix" in x or x.get("paused")
         }
 
 
 def check_assignment(volunteer):
-    if locations()[1].get(volunteer, {}).get("outsideArea"):
+    current = locations()[1].get(volunteer, {})
+    if current.get("gpsPaused"):
+        raise ValueError("GPS interrupted")
+    if current.get("outsideArea"):
         raise ValueError("Volunteer outside service area")
 
 
