@@ -1,3 +1,4 @@
+import { useText } from "../translate";
 import { useEffect, useRef, useState, useId, useMemo } from "react";
 import {
   MapPin,
@@ -48,6 +49,7 @@ type Props = {
   lang?: number;
   compact?: boolean;
   focus?: Point;
+  privateMap?: boolean;
 };
 const empty: never[] = [];
 function supported() {
@@ -74,8 +76,10 @@ export default function GeoMap({
   pick,
   lang,
   compact = false,
+  privateMap = false,
   focus,
 }: Props) {
+  const tx = useText();
   const t = useWords(lang);
   const host = useRef<HTMLDivElement>(null),
     root = useRef<HTMLDivElement>(null),
@@ -88,6 +92,7 @@ export default function GeoMap({
   const [theme, toggle] = useState(dark),
     [tiles, online] = useState(false),
     [tools, expand] = useState(false),
+    [boundaries, divide] = useState(false),
     [labels, label] = useState(true),
     [show, markers] = useState(true);
   const [ready, set] = useState(false),
@@ -215,7 +220,14 @@ export default function GeoMap({
         : lines,
     [measure, lines],
   );
-  const signature = JSON.stringify([allLines, cells, heat, intensity, theme]);
+  const signature = JSON.stringify([
+    allLines,
+    cells,
+    heat,
+    intensity,
+    theme,
+    boundaries,
+  ]);
   useEffect(() => {
     if (ready)
       engine.current?.draw({
@@ -224,6 +236,7 @@ export default function GeoMap({
         heat,
         intensity,
         dark: theme,
+        boundaries,
       });
   }, [signature, ready, provider]);
   useEffect(() => group([]), [selected, provider]);
@@ -337,7 +350,12 @@ export default function GeoMap({
             onChange={(e) => {
               const key = e.target.value;
               type(key);
-              const p = places[key];
+              const p =
+                places[
+                  Object.keys(places).find(
+                    (k) => k.toLowerCase() === key.trim().toLowerCase(),
+                  ) || ""
+                ];
               if (Array.isArray(p)) {
                 jump(p);
                 if (pick) tap(p);
@@ -346,7 +364,9 @@ export default function GeoMap({
           />
           <datalist id={id}>
             {Object.keys(places).map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>
+                {tx(k)}
+              </option>
             ))}
           </datalist>
           <button
@@ -383,6 +403,15 @@ export default function GeoMap({
               >
                 {t("Measure", "માપો", "मापें")}
               </button>
+              {!tiles && (
+                <button
+                  type="button"
+                  aria-pressed={boundaries}
+                  onClick={() => divide(!boundaries)}
+                >
+                  {t("Taluka boundaries", "તાલુકાની સીમાઓ", "तालुका सीमाएँ")}
+                </button>
+              )}
               <button
                 type="button"
                 aria-pressed={labels}
@@ -413,7 +442,7 @@ export default function GeoMap({
                   {t("Switch map", "નકશો બદલો", "नक्शा बदलें")}
                 </button>
               )}
-              {tileURL && credit && (
+              {!privateMap && tileURL && credit && (
                 <button
                   type="button"
                   aria-pressed={tiles}
@@ -446,7 +475,7 @@ export default function GeoMap({
           </p>
           {pins.map((p) => (
             <button type="button" key={p.id} onClick={() => select?.(p.id)}>
-              {p.title}
+              {tx(p.title)}
             </button>
           ))}
           <button type="button" onClick={() => providerSet("Leaflet")}>
@@ -471,7 +500,7 @@ export default function GeoMap({
               const [left, top] = project(places[name]);
               return (
                 <span key={name} className="district" style={{ left, top }}>
-                  {name}
+                  {tx(name)}
                 </span>
               );
             })}
@@ -502,13 +531,13 @@ export default function GeoMap({
                 <button
                   key={p.id}
                   type="button"
-                  title={p.title}
-                  aria-label={
+                  title={tx(p.title)}
+                  aria-label={tx(
                     p.label +
-                    (items.length > 1 ? " +" + (items.length - 1) : "") +
-                    " · " +
-                    p.title
-                  }
+                      (items.length > 1 ? " +" + (items.length - 1) : "") +
+                      " · " +
+                      p.title,
+                  )}
                   className={
                     "pin pin-" +
                     p.kind +
@@ -555,7 +584,7 @@ export default function GeoMap({
                     <MapPin />
                   )}
                   {p.label}
-                  {items.length > 1 ? " +" + (items.length - 1) : ""}
+                  {tx(items.length > 1 ? " +" + (items.length - 1) : "")}
                 </button>
               );
             })}
@@ -583,7 +612,7 @@ export default function GeoMap({
             >
               <Minus />
             </button>
-            <b>↑ N</b>
+            <b>{tx("↑ N")}</b>
           </div>
           {stack.length > 0 && (
             <div className="stack">
@@ -600,7 +629,7 @@ export default function GeoMap({
                     group([]);
                   }}
                 >
-                  {p.title}
+                  {tx(p.title)}
                 </button>
               ))}
             </div>

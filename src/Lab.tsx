@@ -1,3 +1,4 @@
+import { useText } from "./translate";
 import { useEffect, useState } from "react";
 import {
   Check,
@@ -60,17 +61,21 @@ function Strategy({
   s: Setup;
   relay: boolean;
 }) {
+  const tx = useText();
   const n = rows.filter((x) => x.pick).length;
   return (
     <section className={"strategy " + (relay ? "relay" : "")}>
       <header>
         <div>
-          <small>Strategy {relay ? "B" : "A"}</small>
-          <h2>{title}</h2>
+          <small>
+            {tx("Strategy ")}
+            {tx(relay ? "B" : "A")}
+          </small>
+          <h2>{tx(title)}</h2>
         </div>
         <strong>
-          {n}
-          <span> / 2 assigned</span>
+          {tx(n)}
+          <span>{tx(" / 2 assigned")}</span>
         </strong>
       </header>
       <div className="network">
@@ -119,14 +124,15 @@ function Strategy({
               <div>
                 <Bird raptor={!!j} />
                 <div>
-                  <b>{birds[j]}</b>
+                  <b>{tx(birds[j])}</b>
                   {pick ? (
                     <span>
-                      {pick.v === "V1" ? "Asha" : "Dev"} · {pick.c}
+                      {tx(pick.v === "V1" ? "Asha" : "Dev")} · {pick.c}
                     </span>
                   ) : (
                     <span className="amber">
-                      <Clock3 size={13} /> Waiting
+                      <Clock3 size={13} />
+                      {tx(" Waiting ")}
                     </span>
                   )}
                 </div>
@@ -136,9 +142,11 @@ function Strategy({
                 <div>
                   <b>{c}</b>
                   <span>
-                    {s.enabled[j + 2]
-                      ? count + " / " + cap + " held"
-                      : "Closed"}
+                    {tx(
+                      s.enabled[j + 2]
+                        ? count + " / " + cap + " held"
+                        : "Closed",
+                    )}
                   </span>
                 </div>
               </div>
@@ -148,22 +156,26 @@ function Strategy({
       </div>
       <footer>
         {n === 2 ? <Check /> : <Route />}
-        {n === 2
-          ? "Both birds have a route."
-          : !n
-            ? "No eligible pairs available."
-            : birds[rows.findIndex((r) => !r.pick)] + " still waiting."}
+        {tx(
+          n === 2
+            ? "Both birds have a route."
+            : !n
+              ? "No eligible pairs available."
+              : birds[rows.findIndex((r) => !r.pick)] + " still waiting.",
+        )}
       </footer>
       <details>
-        <summary>Inspect reasoning</summary>
+        <summary>{tx("Inspect reasoning")}</summary>
         {rows.map((r, j) => (
           <p key={j}>
-            <b>{birds[j]} · </b>
-            {r.why} {r.pick && r.pick.cost / 100 + " km."}{" "}
-            {r.pick &&
-              Object.entries(r.blocked)
-                .map(([k, v]) => k + " " + v)
-                .join(", ")}
+            <b>{tx(birds[j])} · </b>
+            {tx(r.why)} {tx(r.pick && r.pick.cost / 100 + " km.")}{" "}
+            {tx(
+              r.pick &&
+                Object.entries(r.blocked)
+                  .map(([k, v]) => k + " " + v)
+                  .join(", "),
+            )}
           </p>
         ))}
       </details>
@@ -171,6 +183,7 @@ function Strategy({
   );
 }
 export function Lab({ go }: { go: (p: string) => void }) {
+  const tx = useText();
   const [s, set] = useState(initial),
     [res, show] = useState<{ nearest: Row[]; relay: Row[] }>(),
     [err, error] = useState(false),
@@ -204,31 +217,33 @@ export function Lab({ go }: { go: (p: string) => void }) {
     <>
       <div className="heading">
         <div>
-          <small>Dispatch lab &nbsp; / &nbsp; Simulation</small>
-          <h1>Two birds. One critical decision.</h1>
+          <small>{tx("Dispatch lab / Simulation")}</small>
+          <h1>{tx("Two birds. One critical decision.")}</h1>
           <div className="quick">
             <button onClick={() => go("Geographical lab")}>
-              Compare on map
+              {tx("Compare on map ")}
             </button>
             <button onClick={() => go("Simulation")}>
-              Run Rescue Simulation
+              {tx("Run Rescue Simulation ")}
             </button>
-            <button onClick={() => go("Replay")}>Replay</button>
+            <button onClick={() => go("Replay")}>{tx("Replay")}</button>
           </div>
           <p>
-            Garden is closer to the small bird. It’s also the only centre that
-            accepts raptors.
+            {tx(
+              "Garden is closer to the small bird. It’s also the only centre that accepts raptors. ",
+            )}
           </p>
         </div>
         <button className="primary" onClick={() => go("Operations")}>
-          Open operations <ArrowRight />
+          {tx("Open operations ")}
+          <ArrowRight />
         </button>
       </div>
       {res ? (
         <>
           <div className="pair">
             <Strategy
-              title="Nearest feasible"
+              title={tx("Nearest feasible")}
               rows={res.nearest}
               relay={false}
               s={s}
@@ -239,35 +254,40 @@ export function Lab({ go }: { go: (p: string) => void }) {
             <Info />
             <div>
               <b>
-                {delta
-                  ? "One more bird gets care."
-                  : "Both strategies assign the same number."}
+                {tx(
+                  delta
+                    ? "One more bird gets care."
+                    : "Both strategies assign the same number.",
+                )}
               </b>{" "}
-              {delta
-                ? "Sending the small bird to River keeps Garden’s specialist slot free for the raptor."
-                : "Compare the routes and projected slots above."}
+              {tx(
+                delta
+                  ? "Sending the small bird to River keeps Garden’s specialist slot free for the raptor."
+                  : "Compare the routes and projected slots above.",
+              )}
             </div>
           </div>
         </>
       ) : err ? (
         <button onClick={() => reload(retry + 1)}>
-          Connection failed · Retry
+          {tx("Connection failed · Retry ")}
         </button>
       ) : (
         <p className="calculating" role="status">
-          Calculating routes…
+          {tx("Calculating routes… ")}
         </p>
       )}
       <section className="tune">
         <header>
-          <h2>Simulation controls</h2>
+          <h2>{tx("Simulation controls")}</h2>
           <button
             onClick={() => {
               set({ ...initial });
               reload(retry + 1);
             }}
           >
-            <RotateCcw /> Reset
+            <RotateCcw />
+            {tx(" Reset ")}
           </button>
         </header>
         <div className="settings">
@@ -279,30 +299,33 @@ export function Lab({ go }: { go: (p: string) => void }) {
                   checked={s.enabled[j + 2]}
                   onChange={() => toggle(j + 2)}
                 />
-                {j ? "Garden" : "River"} Care Centre
+                {tx(j ? "Garden" : "River")}
+                {tx(" Care Centre ")}
               </label>
               <div className="line">
                 <button
-                  aria-label={"Reduce " + k}
+                  aria-label={tx("Reduce " + k)}
                   disabled={!s[k]}
                   onClick={() => set({ ...s, [k]: s[k] - 1 })}
                 >
                   <Minus />
                 </button>
-                {s[k]} {s[k] === 1 ? "slot" : "slots"}
+                {s[k]} {tx(s[k] === 1 ? "slot" : "slots")}
                 <button
-                  aria-label={"Increase " + k}
+                  aria-label={tx("Increase " + k)}
                   disabled={s[k] >= 5}
                   onClick={() => set({ ...s, [k]: s[k] + 1 })}
                 >
                   <Plus />
                 </button>
               </div>
-              <span>{j ? "Small birds and raptors" : "Small birds only"}</span>
+              <span>
+                {tx(j ? "Small birds and raptors" : "Small birds only")}
+              </span>
             </div>
           ))}
           <div>
-            <b>Available volunteers</b>
+            <b>{tx("Available volunteers")}</b>
             {["Asha · Small birds", "Dev · Both categories"].map((x, i) => (
               <label key={i}>
                 <input
@@ -310,13 +333,15 @@ export function Lab({ go }: { go: (p: string) => void }) {
                   checked={s.enabled[i]}
                   onChange={() => toggle(i)}
                 />
-                {x}
+                {tx(x)}
               </label>
             ))}
           </div>
         </div>
         <p>
-          Changes recalculate automatically. Projected holds stay in this lab.
+          {tx(
+            "Changes recalculate automatically. Projected holds stay in this lab. ",
+          )}
         </p>
       </section>
     </>

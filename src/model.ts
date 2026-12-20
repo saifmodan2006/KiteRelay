@@ -26,6 +26,8 @@ export type Report = {
 export type Resource = {
   geo: Point;
   locationUpdatedAt?: number;
+  expires?: number;
+  accuracy?: number;
   id: string;
   name: string;
   zone?: string;
@@ -47,6 +49,7 @@ export type Row = {
   why: string;
 };
 export type Board = {
+  locationRevision?: number;
   legs: Record<string, Leg>;
   mode: string;
   speed: number;
@@ -72,8 +75,10 @@ export type Act = (
 ) => Promise<boolean>;
 export const birds = ["Small bird", "Raptor"];
 export const free = (c: Resource) => c.max - c.reserved - c.occupied;
+export const dateLocale = () =>
+  ["en-IN", "gu-IN", "hi-IN"][Number(localStorage.opsLang || 0)] || "en-IN";
 export const stamp = (at: number) =>
-  new Date(at * 1000).toLocaleString("en-IN", {
+  new Date(at * 1000).toLocaleString(dateLocale(), {
     timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",
@@ -93,6 +98,8 @@ export async function api<T>(path: string, data?: unknown): Promise<T> {
       : {}),
   });
   if (!r.ok) {
+    if (r.status === 403 && path !== "login")
+      window.dispatchEvent(new Event("kr-expired"));
     const error = await r.json().catch(() => null);
     throw Error(
       typeof error?.detail === "string"

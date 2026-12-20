@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useText } from "../translate";
+import { Role } from "./Access";
+import { useState, useEffect, useRef, useContext } from "react";
 import {
   api,
   free,
@@ -100,6 +102,7 @@ function summarize(board: Board, rows: Row[]) {
   };
 }
 function Comparison({ result }: { result: Simulation }) {
+  const tx = useText();
   const [view, follow] = useState({
       ...initialView,
       center: [72.555, 23.033] as Point,
@@ -117,7 +120,8 @@ function Comparison({ result }: { result: Simulation }) {
           {t("Assigned", "સોંપેલ", "आवंटित")} {a.count} → {b.count}
         </b>{" "}
         · {t("Change in total travel", "કુલ અંતર ફેરફાર", "कुल दूरी में बदलाव")}{" "}
-        {(b.km - a.km).toFixed(2)} km ·{" "}
+        {(b.km - a.km).toFixed(2)}
+        {tx(" km ·")}{" "}
         {t(
           "Blue to pickup, green to care. Dashes show estimates.",
           "વાદળી પિકઅપ, લીલો સારવાર. તૂટેલી રેખા અંદાજ.",
@@ -159,23 +163,27 @@ function Comparison({ result }: { result: Simulation }) {
               />
               {info && (
                 <p>
-                  {pins(x.planned).find((p) => p.id === info)?.title} ·{" "}
-                  {rows
-                    .filter((r) => r.pick?.v === info || r.pick?.c === info)
-                    .map((r) => r.id)
-                    .join(", ") || "—"}
+                  {tx(pins(x.planned).find((p) => p.id === info)?.title)} ·{" "}
+                  {tx(
+                    rows
+                      .filter((r) => r.pick?.v === info || r.pick?.c === info)
+                      .map((r) => r.id)
+                      .join(", ") || "—",
+                  )}
                 </p>
               )}
               <div className="routeFacts">
                 <b>
-                  {x.km.toFixed(2)} km ·{" "}
-                  {x.paths.length &&
+                  {x.km.toFixed(2)}
+                  {tx(" km ·")}{" "}
+                  {x.paths.length > 0 &&
                   x.paths.flat().every((l) => l.method === "OSRM")
                     ? "OSRM"
-                    : "Est."}
+                    : tx("Est.")}
                 </b>
                 <span>
-                  {t("Mean pickup", "સરેરાશ", "औसत")} ~{x.response ?? "—"} min
+                  {t("Mean pickup", "સરેરાશ", "औसत")} ~{tx(x.response ?? "—")}
+                  {tx(" min ")}
                 </span>
                 <span>
                   {t("Waiting", "બાકી", "लंबित")} {rows.length - x.count}
@@ -194,16 +202,18 @@ function Comparison({ result }: { result: Simulation }) {
                     aria-pressed={r.id === id}
                     onClick={() => pick(r.id)}
                   >
-                    {r.id} → {r.pick?.c || "—"}
+                    {r.id} → {tx(r.pick?.c || "—")}
                   </button>
                 ))}
               </div>
               {selected && (
                 <p>
-                  {selected.pick?.v} {selected.why}{" "}
-                  {Object.entries(selected.blocked)
-                    .map(([k, v]) => k + " " + v)
-                    .join(" · ")}
+                  {selected.pick?.v} {tx(selected.why)}{" "}
+                  {tx(
+                    Object.entries(selected.blocked)
+                      .map(([k, v]) => k + " " + v)
+                      .join(" · "),
+                  )}
                 </p>
               )}
             </section>
@@ -212,18 +222,26 @@ function Comparison({ result }: { result: Simulation }) {
       </div>
       <div className="impact">
         {t("Assignment difference", "ફેરફાર", "अंतर")} {b.count - a.count} · Δ{" "}
-        {(b.km - a.km).toFixed(2)} km ·{" "}
-        {t("Synthetic estimates", "કૃત્રિમ અંદાજ", "काल्पनिक अनुमान")}
+        {(b.km - a.km).toFixed(2)}
+        {tx(" km ·")}{" "}
+        {[...a.paths, ...b.paths].flat().some((l) => l.method === "OSRM")
+          ? t(
+              "Synthetic cases · local road network",
+              "કાલ્પનિક કેસ · સ્થાનિક માર્ગો",
+              "काल्पनिक मामले · स्थानीय सड़कें",
+            )
+          : t("Synthetic estimates", "કૃત્રિમ અંદાજ", "काल्पनिक अनुमान")}
       </div>
     </>
   );
 }
 function Editor({ pack }: { pack: Offline }) {
+  const tx = useText();
   const [preset, P] = useState(0),
     [config, C] = useState(pack.records[0].config),
     [result, R] = useState<Simulation>(),
     [speed, S] = useState(24),
-    [mode, cost] = useState("geographic"),
+    [mode, cost] = useState("road"),
     [priority, Q] = useState(false),
     [error, E] = useState("");
   const t = useWords();
@@ -232,7 +250,7 @@ function Editor({ pack }: { pack: Offline }) {
     C(pack.records[i].config);
     Q(false);
     S(24);
-    cost("geographic");
+    cost(i === 7 || i === 8 ? "geographic" : "road");
   }
   useEffect(() => {
     const ctrl = new AbortController();
@@ -240,7 +258,7 @@ function Editor({ pack }: { pack: Offline }) {
       config === pack.records[preset].config &&
       !priority &&
       speed === 24 &&
-      mode === "geographic";
+      (mode === "geographic" || mode === "road");
     R(undefined);
     E("");
     if (original && (preset === 7 || preset === 8 || !navigator.onLine)) {
@@ -286,7 +304,7 @@ function Editor({ pack }: { pack: Offline }) {
     <>
       <div className="quick">
         <select
-          aria-label="Scenario"
+          aria-label={tx("Scenario")}
           value={preset}
           onChange={(e) => reset(+e.target.value)}
         >
@@ -323,13 +341,13 @@ function Editor({ pack }: { pack: Offline }) {
           ))}
         </select>
         <select
-          aria-label="Route cost"
+          aria-label={tx("Route cost")}
           value={mode}
           onChange={(e) => cost(e.target.value)}
         >
-          <option value="geographic">Distance</option>
-          <option value="time">Travel time</option>
-          <option value="road">Local OSRM</option>
+          <option value="geographic">{tx("Distance")}</option>
+          <option value="time">{tx("Travel time")}</option>
+          <option value="road">{tx("Local OSRM")}</option>
         </select>
         <label>
           <input
@@ -340,13 +358,14 @@ function Editor({ pack }: { pack: Offline }) {
           {t("Priority mode", "અગ્રતા", "प्राथमिकता")}
         </label>
         <select
-          aria-label="Speed km/h"
+          aria-label={tx("Speed km/h")}
           value={speed}
           onChange={(e) => S(+e.target.value)}
         >
           {[12, 24, 36, 48].map((x) => (
             <option value={x} key={x}>
-              {x} km/h
+              {tx(x)}
+              {tx(" km/h ")}
             </option>
           ))}
         </select>
@@ -364,7 +383,7 @@ function Editor({ pack }: { pack: Offline }) {
         </summary>
         {(["cases", "volunteers", "centres"] as const).map((group, j) => (
           <div key={group}>
-            <h3>{group}</h3>
+            <h3>{tx(group)}</h3>
             {config[group].map((unit, i) => {
               const change = (delta: Partial<Unit>) =>
                 C({
@@ -376,39 +395,41 @@ function Editor({ pack }: { pack: Offline }) {
               return (
                 <div className="quick" key={i}>
                   <b>
-                    {["B", "V", "C"][j]}
+                    {tx(["B", "V", "C"][j])}
                     {i + 1}
                   </b>
                   <select
-                    aria-label="Position"
+                    aria-label={tx("Position")}
                     value={areas.find((x) => places[x] === unit.geo) || ""}
                     onChange={(e) => change({ geo: places[e.target.value] })}
                   >
                     <option disabled value="">
-                      {unit.geo.join(", ")}
+                      {tx(unit.geo.join(", "))}
                     </option>
                     {areas.map((a) => (
-                      <option key={a}>{a}</option>
+                      <option key={a} value={a}>
+                        {tx(a)}
+                      </option>
                     ))}
                   </select>
                   {j === 0 ? (
                     <>
                       <select
-                        aria-label="Category"
+                        aria-label={tx("Category")}
                         value={unit.bird}
                         onChange={(e) => change({ bird: e.target.value })}
                       >
-                        <option>Small bird</option>
-                        <option>Raptor</option>
+                        <option value="Small bird">{tx("Small bird")}</option>
+                        <option value="Raptor">{tx("Raptor")}</option>
                       </select>
                       <select
-                        aria-label="Priority"
+                        aria-label={tx("Priority")}
                         value={unit.priority}
                         onChange={(e) => change({ priority: e.target.value })}
                       >
-                        <option>Normal</option>
-                        <option>High</option>
-                        <option>Critical</option>
+                        <option value="Normal">{tx("Normal")}</option>
+                        <option value="High">{tx("High")}</option>
+                        <option value="Critical">{tx("Critical")}</option>
                       </select>
                     </>
                   ) : (
@@ -498,15 +519,22 @@ function Editor({ pack }: { pack: Offline }) {
       </details>
       {preset === 6 && (
         <p>
-          Repeat reports are treated as separate cases for this stress test.
+          {tx(
+            "Repeat reports are treated as separate cases for this stress test. ",
+          )}
         </p>
       )}
-      {error && <p>{error}</p>}
-      {result ? <Comparison result={result} /> : !error && <p>Calculating…</p>}
+      {error && <p>{tx(error)}</p>}
+      {result ? (
+        <Comparison result={result} />
+      ) : (
+        !error && <p>{tx("Calculating…")}</p>
+      )}
     </>
   );
 }
 function Guided({ pack, exit }: { pack: Offline; exit: () => void }) {
+  const tx = useText();
   const clock = useClock(77000),
     t = useWords(),
     root = useRef<HTMLDivElement>(null);
@@ -542,7 +570,10 @@ function Guided({ pack, exit }: { pack: Offline; exit: () => void }) {
   return (
     <div className="presentation" ref={root}>
       <div className="quick">
-        <small>Simulation · {step + 1}/11</small>
+        <small>
+          {tx("Simulation · ")}
+          {step + 1}/11
+        </small>
         <h2>
           {t(
             scenes[step],
@@ -584,53 +615,60 @@ function Guided({ pack, exit }: { pack: Offline; exit: () => void }) {
         selected={step === 1 ? "B1" : step === 2 ? "B2" : ""}
       />
       <div className="impact" aria-live="polite">
-        {step === 0
-          ? "Two volunteers and two centres in Ahmedabad."
-          : step === 1
-            ? "B1 · Small bird near Vastrapur · " +
-              Math.floor(clock.frame * 77 - 7) +
-              " s"
-            : step === 2
-              ? "B2 · Only Garden can accept this raptor."
-              : step === 3
-                ? "B1 → " + s.nearest[0].pick?.c + " · B2 · " + s.nearest[1].why
-                : step < 7
-                  ? s.relay.map((r) => r.id + " → " + r.pick?.c).join(" · ") +
-                    " · " +
-                    s.relay[0].why
-                  : step === 7
-                    ? "Blue · to the bird"
-                    : step === 8
-                      ? "Bird collected · green transfer leg"
-                      : step === 9
-                        ? snap.events
-                            .slice(-4)
-                            .map((e) => e.action)
-                            .join(" · ")
-                        : "Completed " +
-                          board.cases.filter((c) => c.status === "Completed")
-                            .length +
-                          " · Nearest " +
-                          a.count +
-                          " vs KiteRelay " +
-                          b.count +
-                          " · Δ " +
-                          (b.km - a.km).toFixed(2) +
-                          " km"}
+        {tx(
+          step === 0
+            ? "Two volunteers and two centres in Ahmedabad."
+            : step === 1
+              ? "B1 · Small bird near Vastrapur · " +
+                Math.floor(clock.frame * 77 - 7) +
+                " s"
+              : step === 2
+                ? "B2 · Only Garden can accept this raptor."
+                : step === 3
+                  ? "B1 → " +
+                    s.nearest[0].pick?.c +
+                    " · B2 · " +
+                    s.nearest[1].why
+                  : step < 7
+                    ? s.relay.map((r) => r.id + " → " + r.pick?.c).join(" · ") +
+                      " · " +
+                      s.relay[0].why
+                    : step === 7
+                      ? "Blue · to the bird"
+                      : step === 8
+                        ? "Bird collected · green transfer leg"
+                        : step === 9
+                          ? snap.events
+                              .slice(-4)
+                              .map((e) => e.action)
+                              .join(" · ")
+                          : "Completed " +
+                            board.cases.filter((c) => c.status === "Completed")
+                              .length +
+                            " · Nearest " +
+                            a.count +
+                            " vs KiteRelay " +
+                            b.count +
+                            " · Δ " +
+                            (b.km - a.km).toFixed(2) +
+                            " km",
+        )}
         <div>
-          {board.centres
-            .map(
-              (c) =>
-                c.id +
-                " " +
-                c.reserved +
-                " held / " +
-                c.occupied +
-                " occupied / " +
-                c.max +
-                " slots",
-            )
-            .join(" · ")}
+          {tx(
+            board.centres
+              .map(
+                (c) =>
+                  c.id +
+                  " " +
+                  c.reserved +
+                  " held / " +
+                  c.occupied +
+                  " occupied / " +
+                  c.max +
+                  " slots",
+              )
+              .join(" · "),
+          )}
         </div>
       </div>
       <Transport clock={clock} step={1 / 11} />
@@ -638,16 +676,25 @@ function Guided({ pack, exit }: { pack: Offline; exit: () => void }) {
   );
 }
 function Replay({ pack }: { pack: Offline }) {
+  const tx = useText();
   const [recorded, set] = useState<Board[]>([]),
     [useSaved, saved] = useState(false),
     [id, select] = useState(""),
     [error, warn] = useState("");
   const t = useWords();
+  const role = useContext(Role);
   useEffect(() => {
+    if (role !== "admin" && role !== "dispatcher") return;
+    let active = true;
     api<Board[]>("replay")
-      .then(set)
+      .then((rows) => {
+        if (active) set(rows);
+      })
       .catch(() => warn("Offline · demo session only"));
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [role]);
   const all = useSaved ? recorded : pack.frames;
   const frames = all.filter(
     (f) =>
@@ -703,14 +750,14 @@ function Replay({ pack }: { pack: Offline }) {
           {recorded.length})
         </button>
         <select
-          aria-label="Replay reference"
+          aria-label={tx("Replay reference")}
           value={id}
           onChange={(e) => {
             select(e.target.value);
             clock.to(0);
           }}
         >
-          <option value="">All</option>
+          <option value="">{tx("All")}</option>
           {[
             ...new Set(
               all.flatMap((f) =>
@@ -720,12 +767,14 @@ function Replay({ pack }: { pack: Offline }) {
               ),
             ),
           ].map((k) => (
-            <option key={k}>{k}</option>
+            <option key={k} value={k}>
+              {tx(k)}
+            </option>
           ))}
         </select>
       </div>
       <p>
-        {error} ·{" "}
+        {tx(error)} ·{" "}
         {t(
           "Read only · interpolated movement",
           "ફક્ત વાંચન · અનુમાનિત ગતિ",
@@ -736,18 +785,26 @@ function Replay({ pack }: { pack: Offline }) {
       <Transport clock={clock} step={1 / frames.length} />
       <p>
         {i + 1} / {frames.length} ·{" "}
-        {s.events
-          .slice(useSaved ? 0 : -1)
-          .map((e) => e.id + " · " + e.action + " " + e.detail)
-          .join(" / ")}
+        {tx(
+          s.events
+            .slice(useSaved ? 0 : -1)
+            .map((e) => e.id + " · " + e.action + " " + e.detail)
+            .join(" / "),
+        )}
       </p>
       <div>
-        {board.centres.map((c) => c.id + " · " + free(c) + " free").join(" / ")}
+        {tx(
+          board.centres
+            .map((c) => c.id + " · " + free(c) + " free")
+            .join(" / "),
+        )}
       </div>
     </>
   );
 }
 export default function Studio({ start = 0 }: { start?: number }) {
+  const tx = useText();
+  const identity = useContext(Role);
   const [pack, set] = useState<Offline>(),
     [tab, T] = useState(start),
     [failed, fail] = useState(false);
@@ -761,7 +818,8 @@ export default function Studio({ start = 0 }: { start?: number }) {
   return (
     <section className="studio">
       <small>
-        Ahmedabad · {t("Isolated simulation", "અલગ અનુકરણ", "अलग अनुकरण")}
+        {tx("Ahmedabad · ")}
+        {t("Isolated simulation", "અલગ અનુકરણ", "अलग अनुकरण")}
       </small>
       <div className="tabs">
         {[
@@ -770,7 +828,7 @@ export default function Studio({ start = 0 }: { start?: number }) {
           t("Replay", "ફરી જુઓ", "पुनः देखें"),
         ].map((n, i) => (
           <button key={n} aria-pressed={tab === i} onClick={() => T(i)}>
-            {n}
+            {tx(n)}
           </button>
         ))}
       </div>
@@ -780,12 +838,12 @@ export default function Studio({ start = 0 }: { start?: number }) {
         ) : tab === 1 ? (
           <Guided pack={pack} exit={() => T(0)} />
         ) : (
-          <Replay pack={pack} />
+          <Replay key={identity} pack={pack} />
         )
       ) : failed ? (
-        "Reload to restore the offline pack."
+        tx("Reload to restore the offline pack.")
       ) : (
-        "Loading…"
+        tx("Loading…")
       )}
     </section>
   );

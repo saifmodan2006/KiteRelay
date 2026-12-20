@@ -95,6 +95,12 @@ export function start({
           ["water", "park"].includes(k) ? "fill-color" : "line-color",
           baseStyle(k, dark),
         );
+    if (!tiles)
+      map.setLayoutProperty(
+        "boundary",
+        "visibility",
+        l.boundaries ? "visible" : "none",
+      );
     map.setPaintProperty("density", "heatmap-intensity", intensity);
     void map
       .getSource<GeoJSONSource>("overlay")
@@ -127,6 +133,7 @@ export function start({
           "major",
           "river",
           "bridge",
+          "boundary",
         ]) {
           const common = {
             id: k,
@@ -144,6 +151,7 @@ export function start({
               ...common,
               type: "line",
               paint: {
+                ...(k === "boundary" ? { "line-dasharray": [4, 3] } : {}),
                 "line-width": [
                   "interpolate",
                   ["linear"],

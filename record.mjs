@@ -8,6 +8,10 @@ const ctx = await browser.newContext({
   baseURL: "http://127.0.0.1:4181",
 });
 const p = await ctx.newPage();
+const auth = await p.request.post("/api/login", {
+  data: { name: "admin", password: process.env.KR_TEST_PASSWORD },
+});
+if (!auth.ok()) throw new Error("Isolated capture login failed");
 const start = Date.now();
 const captions = [];
 const stamp = (n) => new Date(n).toISOString().slice(11, 23).replace(".", ",");

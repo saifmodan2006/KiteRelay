@@ -6,6 +6,7 @@ export type Layers = {
   heat: Point[];
   intensity: number;
   dark: boolean;
+  boundaries: boolean;
 };
 export type Engine = {
   project: (p: Point) => Point;
@@ -29,6 +30,7 @@ export const widths: Record<string, number> = {
   major: 2.8,
   river: 12,
   bridge: 3,
+  boundary: 1.15,
   water: 1,
   park: 1,
 };

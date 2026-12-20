@@ -1,3 +1,4 @@
+import { signIn } from "./signIn";
 import { test, expect } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader"] } });
@@ -13,6 +14,7 @@ test("record a local demonstration and capture evidence", async ({
   });
   const p = await ctx.newPage(),
     video = p.video()!;
+  await signIn(p);
   p.setDefaultTimeout(12000);
   const errors: string[] = [];
   p.on("pageerror", (e) => {
@@ -172,6 +174,7 @@ test("record a local demonstration and capture evidence", async ({
     baseURL,
     viewport: { width: 390, height: 844 },
   });
+  await signIn(mobile);
   await mobile.goto("/#Operations");
   await mobile.locator(".pin").first().waitFor();
   await mobile.waitForTimeout(2000);

@@ -1,5 +1,7 @@
+import { useText } from "../translate";
 import { useContext, useEffect, useState, useMemo } from "react";
 import {
+  dateLocale,
   type Board,
   type Report,
   type Point,
@@ -55,7 +57,7 @@ export function match(s: Board, b: Report, f: Filter) {
 }
 function fmt(ts: number) {
   return ts
-    ? new Date(ts).toLocaleString("en-IN", {
+    ? new Date(ts).toLocaleString(dateLocale(), {
         timeZone: "Asia/Kolkata",
         hour: "2-digit",
         minute: "2-digit",
@@ -76,6 +78,7 @@ export function Overview({
   set: (x: Filter) => void;
   change: (x: string) => void;
 }) {
+  const tx = useText();
   const live = useContext(Live),
     t = useWords();
   const [now, update] = useState(Date.now()),
@@ -152,11 +155,16 @@ export function Overview({
     <>
       <div className="quick connection">
         <b>
-          {live.online
-            ? live.channel
-            : t("Offline · stale", "ઓફલાઇન", "ऑफ़लाइन")}
+          {tx(
+            live.online
+              ? live.channel
+              : t("Offline · stale", "ઓફલાઇન", "ऑफ़लाइन"),
+          )}
         </b>{" "}
-        {fmt(now)} IST · {t("Synced", "સમન્વય", "सिंक")} {fmt(live.sync)} · r
+        {fmt(now)}
+        {tx(" IST · ")}
+        {t("Synced", "સમન્વય", "सिंक")} {fmt(live.sync)}
+        {" · r"}
         {s.version}
         <button onClick={() => toggle(!bell)} aria-expanded={bell}>
           {t("Alerts", "સૂચનાઓ", "सूचनाएँ")} ({live.alerts.length + live.pending})
@@ -165,7 +173,7 @@ export function Overview({
           <div className="inbox" aria-live="polite">
             {live.pending} {t("pending", "બાકી", "लंबित")}
             {live.alerts.map((a, i) => (
-              <div key={i}>{a}</div>
+              <div key={i}>{tx(a)}</div>
             ))}
             <button
               onClick={() => {
@@ -191,15 +199,17 @@ export function Overview({
               change(tab || "Active");
             }}
           >
-            <span>{name}</span>
-            <strong>{val}</strong>
+            <span>{tx(name)}</span>
+            <strong>{tx(val)}</strong>
           </button>
         ))}
       </div>
       <details className="filters">
         <summary>
           {t("Filters & dispatch settings", "ફિલ્ટર અને આયોજન", "फ़िल्टर और योजना")}{" "}
-          · {s.mode} · {s.speed} km/h {s.priorityMode ? "· ★" : ""}
+          · {tx(s.mode)} · {s.speed}
+          {tx(" km/h ")}
+          {tx(s.priorityMode ? "· ★" : "")}
         </summary>
         <div className="quick">
           {Object.entries({
@@ -220,7 +230,9 @@ export function Overview({
                   <option value="">{t("All", "બધા", "सभी")}</option>
                 )}
                 {values.map((v) => (
-                  <option key={v}>{v}</option>
+                  <option key={v} value={v}>
+                    {tx(v)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -242,18 +254,22 @@ export function Overview({
               onChange={(e) => live.modeSet(e.target.value)}
             >
               {["geographic", "time", "road", "synthetic"].map((k) => (
-                <option key={k}>{k}</option>
+                <option key={k} value={k}>
+                  {tx(k)}
+                </option>
               ))}
             </select>
           </label>
           <label>
-            km/h
+            {tx("km/h ")}
             <select
               value={live.speed}
               onChange={(e) => live.speedSet(+e.target.value)}
             >
               {[10, 15, 20, 24, 30, 40, 50].map((n) => (
-                <option key={n}>{n}</option>
+                <option key={n} value={n}>
+                  {tx(n)}
+                </option>
               ))}
             </select>
           </label>
@@ -292,6 +308,7 @@ export function RescueMap({
   pick?: Partial<Choice>;
   select: (id: string) => void;
 }) {
+  const tx = useText();
   const t = useWords();
   const [analytics, expandAnalytics] = useState(false);
   const [history, trend] = useState<Board[]>([]);
@@ -400,6 +417,7 @@ export function RescueMap({
       <GeoMap
         key={String(light)}
         light={light}
+        privateMap
         pins={markers}
         lines={routes([path, ...other])}
         cells={after}
@@ -421,66 +439,81 @@ export function RescueMap({
             aria-pressed={resource === x.id}
             onClick={() => inspect(resource === x.id ? "" : x.id)}
           >
-            {x.name.split(" ")[0]} ·{" "}
-            {x.zone
-              ? x.task
-                ? "●"
+            {tx(x.name.split(" ")[0])} ·{" "}
+            {tx(
+              x.zone
+                ? x.task
+                  ? "●"
+                  : open(x, s.now)
+                    ? "○"
+                    : "–"
                 : open(x, s.now)
-                  ? "○"
-                  : "–"
-              : open(x, s.now)
-                ? free(x)
-                : "–"}
+                  ? free(x)
+                  : "–",
+            )}
           </button>
         ))}
       </div>
       {r && (
         <aside className="detailbox">
-          <button onClick={() => inspect("")} aria-label="Close">
+          <button onClick={() => inspect("")} aria-label={tx("Close")}>
             ×
           </button>
           <b>
-            {r.name} · {loc(r.geo)}
+            {tx(r.name)} · {loc(r.geo)}
           </b>
           <div>
-            {r.supports.join(" / ")} ·{" "}
-            {r.open
-              ? s.now - r.updated >= 3600
-                ? "Stale"
-                : r.task || "Open"
-              : "Offline"}{" "}
+            {tx(r.supports.join(" / "))} ·{" "}
+            {tx(
+              r.open
+                ? s.now - r.updated >= 3600
+                  ? "Stale"
+                  : r.task || "Open"
+                : "Offline",
+            )}{" "}
             · {fmt(r.updated * 1000)} IST
           </div>
           {current && (
             <div>
-              {km(r.geo, current.geo).toFixed(2)} km · ~
-              {minutes((km(r.geo, current.geo) * 3600) / s.speed)} min
+              {km(r.geo, current.geo).toFixed(2)}
+              {tx(" km · ~ ")}
+              {minutes((km(r.geo, current.geo) * 3600) / s.speed)}
+              {tx(" min ")}
             </div>
           )}
           {r.zone ? (
             <p>
-              {t(
-                "Simulated position · GPS sharing disabled",
-                "અનુકરણ · GPS બંધ",
-                "अनुकरण · GPS बंद",
-              )}
+              {r.expires
+                ? t(
+                    "Shared approximate location",
+                    "શેર કરેલું અંદાજિત સ્થાન",
+                    "साझा अनुमानित स्थान",
+                  ) +
+                  " · GPS ±" +
+                  r.accuracy +
+                  " m · " +
+                  fmt(r.locationUpdatedAt! * 1000)
+                : t("Simulated position", "અનુકરણનું સ્થાન", "काल्पनिक स्थान")}
             </p>
           ) : (
             <>
               <meter
-                aria-label={r.name}
+                aria-label={tx(r.name)}
                 max={r.max || 1}
                 value={r.occupied + r.reserved}
               />
               <div>
-                {r.occupied} occupied · {r.reserved} held · {free(r)} / {r.max}{" "}
-                free
+                {r.occupied}
+                {tx(" occupied · ")}
+                {r.reserved}
+                {tx(" held · ")}
+                {free(r)} / {r.max} {tx("free ")}
               </div>
               {s.cases
                 .filter((x) => x.c === r.id)
                 .map((x) => (
                   <div key={x.id}>
-                    {x.id} · {x.status}
+                    {x.id} · {tx(x.status)}
                   </div>
                 ))}
             </>
@@ -497,13 +530,18 @@ export function RescueMap({
                     ? t("Transfer", "પરિવહન", "स्थानांतरण")
                     : t("Pickup", "બચાવ", "पिकअप")}
                 </b>{" "}
-                {leg.km.toFixed(2)} km · ~{minutes(leg.seconds)} min
+                {leg.km.toFixed(2)}
+                {tx(" km · ~")}
+                {minutes(leg.seconds)}
+                {tx(" min ")}
               </div>
             ))}
             <div>
               <b>{t("Total", "કુલ", "कुल")}</b>{" "}
-              {(path[0].km + path[1].km).toFixed(2)} km · ~
-              {minutes(path[0].seconds + path[1].seconds)} min
+              {(path[0].km + path[1].km).toFixed(2)}
+              {tx(" km · ~ ")}
+              {minutes(path[0].seconds + path[1].seconds)}
+              {tx(" min ")}
             </div>
           </div>
           <div className="caption">
@@ -514,7 +552,14 @@ export function RescueMap({
                   "તૂટેલી રેખા = સીધો અંદાજ",
                   "टूटी रेखा = सीधा अनुमान",
                 )}{" "}
-            · {s.speed} km/h · {fmt(s.now * 1000)} IST
+            ·{" "}
+            {!path.every((l) => l.method === "OSRM") && (
+              <>
+                {s.speed}
+                {tx(" km/h · ")}
+              </>
+            )}
+            {fmt(s.now * 1000)} IST
           </div>
           <Motion
             key={current?.id + JSON.stringify(pick)}
@@ -526,10 +571,12 @@ export function RescueMap({
       {heat && (
         <p>
           {t("Synthetic hotspots", "કૃત્રિમ ઘનતા", "कृत्रिम घनत्व")} ·{" "}
-          {counts
-            .slice(0, 4)
-            .map((x) => x.slice(0, 2).join(" "))
-            .join(" · ")}
+          {tx(
+            counts
+              .slice(0, 4)
+              .map((x) => x.slice(0, 2).join(" "))
+              .join(" · "),
+          )}
         </p>
       )}
       {heat && (
@@ -545,7 +592,7 @@ export function RescueMap({
                 }
               }}
             >
-              {label} · {count}
+              {tx(label)} · {count}
             </button>
           ))}
         </div>
@@ -555,26 +602,27 @@ export function RescueMap({
           <b>{t("Coverage preview", "પહોંચનું પૂર્વદર્શન", "पहुँच पूर्वावलोकन")}</b>
           <div className="quick">
             <select
-              aria-label="Category"
+              aria-label={tx("Category")}
               value={category}
               onChange={(e) => species(e.target.value)}
             >
-              <option>Small bird</option>
-              <option>Raptor</option>
+              <option value="Small bird">{tx("Small bird")}</option>
+              <option value="Raptor">{tx("Raptor")}</option>
             </select>
             <select
-              aria-label="Threshold"
+              aria-label={tx("Threshold")}
               value={limit}
               onChange={(e) => threshold(+e.target.value)}
             >
               {[5, 10, 15].map((n) => (
                 <option key={n} value={n}>
-                  {n} min
+                  {tx(n)}
+                  {tx(" min ")}
                 </option>
               ))}
             </select>
             <select
-              aria-label="Relocate"
+              aria-label={tx("Relocate")}
               value={shift}
               onChange={(e) => relocate(e.target.value)}
             >
@@ -590,17 +638,20 @@ export function RescueMap({
                 ))}
             </select>
             <select
-              aria-label="Destination"
+              aria-label={tx("Destination")}
               value={target}
               onChange={(e) => destination(e.target.value)}
             >
               {areas.map((n) => (
-                <option key={n}>{n}</option>
+                <option key={n} value={n}>
+                  {tx(n)}
+                </option>
               ))}
             </select>
           </div>
           <p>
-            🟩 ≤{limit} · 🟨 ≤{2 * limit} · 🟧 ≤{3 * limit} min · 🟥{" "}
+            🟩 ≤{limit} · 🟨 ≤{2 * limit} · 🟧 ≤{3 * limit}
+            {tx(" min · 🟥")}{" "}
             {t("late or unavailable", "મોડું કે અનુપલબ્ધ", "देरी या अनुपलब्ध")}
           </p>
           <div>
@@ -611,25 +662,36 @@ export function RescueMap({
           </div>
           {selectedCell && (
             <p>
-              {selectedCell.label} · {selectedCell.volunteer || "—"}{" "}
-              {Number.isFinite(selectedCell.pickup)
-                ? selectedCell.pickup.toFixed(1) + " min"
-                : "—"}{" "}
-              → {selectedCell.centre || "—"}{" "}
-              {Number.isFinite(selectedCell.transfer)
-                ? selectedCell.transfer.toFixed(1) + " min"
-                : "—"}{" "}
-              · {selectedCell.available} crew · {selectedCell.slots} slots ·{" "}
-              {selectedCell.active} active · {selectedCell.waiting} waiting
+              {selectedCell.label} · {tx(selectedCell.volunteer || "—")}{" "}
+              {tx(
+                Number.isFinite(selectedCell.pickup)
+                  ? selectedCell.pickup.toFixed(1) + " min"
+                  : "—",
+              )}{" "}
+              → {tx(selectedCell.centre || "—")}{" "}
+              {tx(
+                Number.isFinite(selectedCell.transfer)
+                  ? selectedCell.transfer.toFixed(1) + " min"
+                  : "—",
+              )}{" "}
+              · {selectedCell.available}
+              {tx(" crew · ")}
+              {selectedCell.slots}
+              {tx(" slots ·")} {selectedCell.active}
+              {tx(" active · ")}
+              {selectedCell.waiting}
+              {tx(" waiting ")}
             </p>
           )}
           {chosen && (
             <b>
-              {change > lost
-                ? "Fewer gaps"
-                : change === lost
-                  ? "No net gain"
-                  : "Keep current position"}
+              {tx(
+                change > lost
+                  ? "Fewer gaps"
+                  : change === lost
+                    ? "No net gain"
+                    : "Keep current position",
+              )}
             </b>
           )}
         </div>
@@ -642,27 +704,38 @@ export function RescueMap({
           {t("Geographical analytics", "ભૌગોલિક વિશ્લેષણ", "भौगोलिक विश्लेषण")}
         </summary>
         <p>
-          {list.length} reports · {summary.unique.length} unique ·{" "}
-          {list.length - summary.unique.length} duplicates ·{" "}
-          {summary.unique.filter((x) => x.status === "Completed").length}{" "}
-          completed · {summary.unique.filter(waiting).length} waiting
+          {list.length}
+          {tx(" reports · ")}
+          {summary.unique.length}
+          {tx(" unique ·")} {list.length - summary.unique.length}
+          {tx(" duplicates ·")}{" "}
+          {tx(summary.unique.filter((x) => x.status === "Completed").length)}{" "}
+          {tx("completed · ")}
+          {summary.unique.filter(waiting).length}
+          {tx(" waiting ")}
         </p>
         <p>
-          Mean {display(summary.delay.average)} · Median{" "}
-          {display(summary.delay.median)} · P90 {display(summary.delay.p90)} ·{" "}
-          {summary.travel.toFixed(1)} active km ·{" "}
-          {cap ? Math.round((count / cap) * 100) + "%" : "—"} slots in use
+          {tx("Mean ")}
+          {tx(display(summary.delay.average))}
+          {tx(" · Median")} {tx(display(summary.delay.median))}
+          {tx(" · P90 ")}
+          {tx(display(summary.delay.p90))} · {summary.travel.toFixed(1)}
+          {tx(" active km ·")}{" "}
+          {tx(cap ? Math.round((count / cap) * 100) + "%" : "—")}
+          {tx(" slots in use ")}
         </p>
         {[
           buckets(summary.unique, (b) => b.bird),
           buckets(summary.unique, (b) =>
-            new Date(b.created * 1000).toLocaleString("en-IN", {
+            new Date(b.created * 1000).toLocaleString(dateLocale(), {
               hour: "numeric",
               timeZone: "Asia/Kolkata",
             }),
           ),
         ].map((arr, j) => (
-          <p key={j}>{arr.map(([k, v]) => k + " · " + v.length).join(" / ")}</p>
+          <p key={j}>
+            {tx(arr.map(([k, v]) => k + " · " + v.length).join(" / "))}
+          </p>
         ))}
         <h3>
           {t(
@@ -684,7 +757,7 @@ export function RescueMap({
                 <div key={f.version}>
                   <strong>r{f.version}</strong>
                   <meter
-                    aria-label="Free volunteers"
+                    aria-label={tx("Free volunteers")}
                     max={f.volunteers.length || 1}
                     value={crew}
                   />
@@ -703,7 +776,7 @@ export function RescueMap({
           <thead>
             <tr>
               {["Area", "Cases", "Done", "Wait", "Mean"].map((x) => (
-                <th key={x}>{x}</th>
+                <th key={x}>{tx(x)}</th>
               ))}
             </tr>
           </thead>
@@ -711,7 +784,7 @@ export function RescueMap({
             {counts.map((row) => (
               <tr key={row[0]}>
                 {row.map((x, i) => (
-                  <td key={i}>{x}</td>
+                  <td key={i}>{tx(x)}</td>
                 ))}
               </tr>
             ))}
@@ -720,8 +793,10 @@ export function RescueMap({
         <button
           onClick={() =>
             csv([
-              ["Area", "Cases", "Completed", "Waiting", "Mean response"],
-              ...counts,
+              ["Area", "Cases", "Completed", "Waiting", "Mean response"].map(
+                tx,
+              ),
+              ...counts.map((row) => row.map(tx)),
             ])
           }
         >

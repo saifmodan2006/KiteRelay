@@ -1,3 +1,5 @@
+import { signIn } from "./signIn";
+test.beforeEach(async ({ page }) => signIn(page));
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const click = (p: Page, name: string) =>

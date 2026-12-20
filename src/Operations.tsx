@@ -1,8 +1,10 @@
+import { useText } from "./translate";
 import { Overview, RescueMap, defaults, match } from "./geo/Desk";
 import { area, km, minutes } from "./geo/core";
 import { query } from "./geo/live";
 import { useWords } from "./geo/locale";
-import { useState, useEffect } from "react";
+import { Role } from "./geo/Access";
+import { useState, useEffect, useContext } from "react";
 import { ArrowRight } from "lucide-react";
 import { Bird } from "./Lab";
 import {
@@ -17,19 +19,22 @@ import {
   stamp,
 } from "./model";
 export function History({ s, id }: { s: Board; id?: string }) {
+  const tx = useText();
   const events = s.events.filter((e) => !id || e.id === id);
   return (
     <ol className="history">
-      {!events.length && <li>No changes recorded yet.</li>}
+      {!events.length && <li>{tx("No changes recorded yet.")}</li>}
       {events.reverse().map((e, i) => (
         <li key={i}>
-          <time>{stamp(e.at)}</time> <b>{e.id}</b> · {e.action} {e.detail}
+          <time>{stamp(e.at)}</time> <b>{e.id}</b> · {tx(e.action)}{" "}
+          {tx(e.detail)}
         </li>
       ))}
     </ol>
   );
 }
 export function Activity({ s }: { s: Board }) {
+  const tx = useText();
   const [query, set] = useState("");
   const events = s.events.filter((e) =>
     [e.id, e.action, e.detail]
@@ -39,13 +44,13 @@ export function Activity({ s }: { s: Board }) {
   );
   return (
     <>
-      <small>Committed events</small>
-      <h1>Activity</h1>
+      <small>{tx("Committed events")}</small>
+      <h1>{tx("Activity")}</h1>
       <div className="toolrow">
-        <p>Follow every saved change, newest first.</p>
+        <p>{tx("Follow every saved change, newest first.")}</p>
         <input
-          aria-label="Search activity"
-          placeholder="Reference, action or resource"
+          aria-label={tx("Search activity")}
+          placeholder={tx("Reference, action or resource")}
           type="search"
           value={query}
           onChange={(e) => set(e.target.value)}
@@ -55,16 +60,20 @@ export function Activity({ s }: { s: Board }) {
         <History s={{ ...s, events }} />
       ) : (
         <section className="empty">
-          <h2>{query ? "No matching changes" : "The activity log is empty"}</h2>
+          <h2>
+            {tx(query ? "No matching changes" : "The activity log is empty")}
+          </h2>
           <p>
-            {query
-              ? "Try a case number or a different action."
-              : "Submit a report or confirm an assignment to record the first event."}
+            {tx(
+              query
+                ? "Try a case number or a different action."
+                : "Submit a report or confirm an assignment to record the first event.",
+            )}
           </p>
           {query ? (
-            <button onClick={() => set("")}>Clear search</button>
+            <button onClick={() => set("")}>{tx("Clear search")}</button>
           ) : (
-            <a href="#Operations">Open operations →</a>
+            <a href="#Operations">{tx("Open operations →")}</a>
           )}
         </section>
       )}
@@ -73,25 +82,29 @@ export function Activity({ s }: { s: Board }) {
 }
 const closed = ["Duplicate", "Completed", "Cancelled"];
 function Freshness({ s, act }: { s: Board; act: Act }) {
+  const tx = useText();
+  const admin = useContext(Role) === "admin";
   const stale = [...s.volunteers, ...s.centres].filter(
     (x) => x.open && s.now - x.updated >= 3600,
   );
   if (!stale.length) return null;
   return (
     <section className="impact">
-      <b>Availability needs confirmation</b>
+      <b>{tx("Availability needs confirmation")}</b>
       <p>
-        {stale.map((x) => x.name).join(", ")} · Last confirmed over an hour ago.
-        Confirm the displayed demo status to include these resources in planning
-        again. Existing reservations stay in place.
+        {tx(stale.map((x) => x.name).join(", "))}
+        {tx(
+          " · Last confirmed over an hour ago. Confirm the displayed demo status to include these resources in planning again. Existing reservations stay in place. ",
+        )}
       </p>
-      <button onClick={() => act("reconfirm", {})}>
-        Reconfirm demo availability
+      <button disabled={!admin} onClick={() => act("reconfirm", {})}>
+        {tx("Reconfirm demo availability ")}
       </button>
     </section>
   );
 }
 function Impact({ s, id, pick }: { s: Board; id: string; pick: Choice }) {
+  const tx = useText();
   const [outcome, show] = useState<{ remaining: number; waiting: string[] }>();
   const [failed, fail] = useState(false);
   useEffect(() => {
@@ -114,25 +127,34 @@ function Impact({ s, id, pick }: { s: Board; id: string; pick: Choice }) {
   return (
     <div className="impact" role="status">
       {failed ? (
-        "Preview unavailable. Check the board before confirming."
+        tx("Preview unavailable. Check the board before confirming.")
       ) : outcome ? (
         <>
           <b>
-            {outcome.remaining + 1} of {s.plan.length} assignable with this
-            route
+            {outcome.remaining + 1}
+            {tx(" of ")}
+            {s.plan.length}
+            {tx(" assignable with this route ")}
           </b>
-          {atRisk.length > 0 && <p>Would leave {atRisk.join(", ")} waiting.</p>}
+          {atRisk.length > 0 && (
+            <p>
+              {tx("Would leave ")}
+              {tx(atRisk.join(", "))}
+              {tx(" waiting.")}
+            </p>
+          )}
           {outcome.waiting.length === 0 && (
-            <p>Every eligible case still has a route.</p>
+            <p>{tx("Every eligible case still has a route.")}</p>
           )}
         </>
       ) : (
-        "Checking remaining cases…"
+        tx("Checking remaining cases…")
       )}
     </div>
   );
 }
 export function Operations({ s, act }: { s: Board; act: Act }) {
+  const tx = useText();
   const t = useWords();
   const [f, setF] = useState(defaults);
   const [search, find] = useState("");
@@ -206,7 +228,7 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
         <div className="toolrow">
           <input
             type="search"
-            aria-label="Find a case"
+            aria-label={tx("Find a case")}
             placeholder={t(
               "Reference, area or bird",
               "સંદર્ભ, વિસ્તાર અથવા પક્ષી",
@@ -231,7 +253,7 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                 choose("");
               }}
             >
-              {x}
+              {tx(x)}
             </button>
           ))}
         </div>
@@ -240,9 +262,9 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
         <aside id="case-queue" className="queue">
           {!b &&
             (search ? (
-              <button onClick={() => find("")}>Clear search</button>
+              <button onClick={() => find("")}>{tx("Clear search")}</button>
             ) : (
-              <p>No cases in this queue.</p>
+              <p>{tx("No cases in this queue.")}</p>
             ))}
           {list.map((x) => (
             <button
@@ -252,16 +274,17 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
               onClick={() => choose(x.id)}
             >
               <b>
-                {x.bird} · {x.zone}
+                {tx(x.bird)} · {tx(x.zone)}
               </b>
               <span>
                 {x.id} · {area(x.geo)}
               </span>
               <span>
-                {x.priority || "Normal"} ·{" "}
-                {Math.max(0, Math.floor((s.now - x.created) / 60))} min
+                {tx(x.priority || "Normal")} ·{" "}
+                {Math.max(0, Math.floor((s.now - x.created) / 60))}
+                {tx(" min ")}
               </span>
-              {x.status}
+              {tx(x.status)}
             </button>
           ))}
         </aside>
@@ -275,11 +298,11 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
         {b ? (
           <section id="selected-case" className="decision">
             <strong>
-              {b.priority || "Normal"} · {area(b.geo)}
+              {tx(b.priority || "Normal")} · {area(b.geo)}
             </strong>
-            <small>{b.status}</small>
+            <small>{tx(b.status)}</small>
             <h2>
-              {b.bird} · {b.zone}
+              {tx(b.bird)} · {tx(b.zone)}
             </h2>
             <span>
               {b.id} · {stamp(b.created)}
@@ -293,18 +316,24 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                   return (
                     <div key={x.id}>
                       <b>
-                        {x.score}/100 match · {x.id}
+                        {x.score}
+                        {tx("/100 match · ")}
+                        {x.id}
                       </b>
                       <p>
-                        {t?.bird} · {t?.zone} · {t?.description} ({t?.status})
+                        {tx(t?.bird)} · {tx(t?.zone)} · {t?.description} (
+                        {tx(t?.status)})
                       </p>
                       <span>
-                        {Object.entries(x.parts)
-                          .map(([k, v]) => k + " +" + v)
-                          .join(" · ")}
+                        {tx(
+                          Object.entries(x.parts)
+                            .map(([k, v]) => k + " +" + v)
+                            .join(" · "),
+                        )}
                       </span>
                       <button onClick={() => run("merge", { target: x.id })}>
-                        Merge with {x.id}
+                        {tx("Merge with ")}
+                        {x.id}
                       </button>
                     </div>
                   );
@@ -325,7 +354,7 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                         "संसाधन की प्रतीक्षा",
                       )}
                 </b>
-                <p>{r.why}</p>
+                <p>{tx(r.why)}</p>
                 {r.pick && r.options[0].cost < r.pick.cost && (
                   <p>
                     {t(
@@ -334,35 +363,40 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                       "निकटतम जोड़ी से अतिरिक्त यात्रा",
                     )}{" "}
                     ·{" "}
-                    {s.mode === "geographic" || s.mode === "synthetic"
-                      ? ((r.pick.cost - r.options[0].cost) / 100).toFixed(2) +
-                        " km"
-                      : minutes(r.pick.cost - r.options[0].cost) + " min"}
+                    {tx(
+                      s.mode === "geographic" || s.mode === "synthetic"
+                        ? ((r.pick.cost - r.options[0].cost) / 100).toFixed(2) +
+                            " km"
+                        : minutes(r.pick.cost - r.options[0].cost) + " min",
+                    )}
                   </p>
                 )}
                 {Object.entries(r.blocked).map(([k, v]) => (
                   <span key={k}>
-                    {k} · {v}
+                    {tx(k)} · {tx(v)}
                   </span>
                 ))}
                 {r.options.length > 0 && (
                   <>
                     <label>
-                      Compare routes
+                      {tx("Compare routes ")}
                       <select
                         value={pick ? key(pick) : ""}
                         onChange={(e) => setChoice(e.target.value)}
                       >
                         <option disabled value="">
-                          Choose override
+                          {tx("Choose override ")}
                         </option>
                         {r.options.map((o) => (
                           <option value={key(o)} key={key(o)}>
                             {key(o)} ·{" "}
-                            {s.mode === "time" || s.mode === "road"
-                              ? minutes(o.cost) + " min"
-                              : o.cost / 100 + " km"}{" "}
-                            · {free(s.centres.find((c) => c.id === o.c)!)} free
+                            {tx(
+                              s.mode === "time" || s.mode === "road"
+                                ? minutes(o.cost) + " min"
+                                : o.cost / 100 + " km",
+                            )}{" "}
+                            · {free(s.centres.find((c) => c.id === o.c)!)}
+                            {tx(" free ")}
                           </option>
                         ))}
                       </select>
@@ -371,12 +405,12 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                       <>
                         {pick === r.pick ? (
                           <div className="impact">
-                            This plan covers{" "}
+                            {tx("This plan covers")}{" "}
                             <b>
-                              {s.plan.filter((x) => x.pick).length} of{" "}
-                              {s.plan.length}
+                              {s.plan.filter((x) => x.pick).length}
+                              {tx(" of")} {s.plan.length}
                             </b>{" "}
-                            eligible cases.
+                            {tx("eligible cases. ")}
                           </div>
                         ) : (
                           <Impact
@@ -417,9 +451,10 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
             {b.v && (
               <>
                 <b>
-                  {b.v} → {b.c} · 1 held
+                  {b.v} → {b.c}
+                  {tx(" · 1 held ")}
                 </b>
-                <h3>Volunteer</h3>
+                <h3>{tx("Volunteer")}</h3>
                 {b.status === "Assigned" && (
                   <>
                     <button className="primary" onClick={() => run("accept")}>
@@ -438,11 +473,12 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                 {b.status === "In transit" && (
                   <>
                     <p>
-                      Demo code <b>{b.code}</b>
+                      {tx("Demo code ")}
+                      <b>{b.code}</b>
                     </p>
-                    <h3>Centre operator</h3>
+                    <h3>{tx("Centre operator")}</h3>
                     <label>
-                      Handover code
+                      {tx("Handover code ")}
                       <input
                         value={code}
                         inputMode="numeric"
@@ -457,20 +493,22 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                     </button>
                   </>
                 )}
-                <h3>Coordinator</h3>
+                <h3>{tx("Coordinator")}</h3>
                 <button onClick={() => run("requeue")}>
                   {t("Requeue", "ફરી કતારમાં", "फिर कतार में")}
                 </button>
-                <button onClick={() => run("unassign")}>Unassign</button>
+                <button onClick={() => run("unassign")}>
+                  {tx("Unassign")}
+                </button>
               </>
             )}
             {!closed.includes(b.status) && (
               <button
                 onClick={() => {
-                  if (confirm("Cancel " + b.id + "?")) run("cancel");
+                  if (confirm(tx("Cancel " + b.id + "?"))) run("cancel");
                 }}
               >
-                Cancel case
+                {tx("Cancel case ")}
               </button>
             )}
             <History s={s} id={b.id} />
@@ -500,7 +538,7 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
                 ?.scrollIntoView({ block: "start" })
             }
           >
-            {label}
+            {tx(label)}
           </button>
         ))}
       </div>
@@ -510,23 +548,25 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
         </summary>
         <History s={{ ...s, events: s.events.filter((e) => e.id !== b?.id) }} />
       </details>
-      <h2>Field availability</h2>
+      <h2>{tx("Field availability")}</h2>
       <div className="strip">
         {[...s.volunteers, ...s.centres].map((x) => (
           <div key={x.id}>
-            <b>{x.name}</b>
+            <b>{tx(x.name)}</b>
             <span>
-              {!x.open
-                ? "Offline"
-                : s.now - x.updated >= 3600
-                  ? "Stale"
-                  : x.zone
-                    ? x.task || "Available"
-                    : (free(x) === 0 ? x.id + " · full · " : "") +
-                      free(x) +
-                      " free · " +
-                      x.reserved +
-                      " held"}
+              {tx(
+                !x.open
+                  ? "Offline"
+                  : s.now - x.updated >= 3600
+                    ? "Stale"
+                    : x.zone
+                      ? x.task || "Available"
+                      : (free(x) === 0 ? x.id + " · full · " : "") +
+                        free(x) +
+                        " free · " +
+                        x.reserved +
+                        " held",
+              )}
             </span>
           </div>
         ))}
@@ -535,120 +575,130 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
   );
 }
 function Edit({ x, act, now }: { x: Resource; act: Act; now: number }) {
+  const tx = useText();
   const [a, set] = useState(x);
+  const admin = useContext(Role) === "admin";
   return (
     <section className="edit">
-      <small>
-        {x.id} · {x.zone || "Centre"}
-      </small>
-      <h2>{x.name}</h2>
-      <b className="condition">
-        {!x.open
-          ? "Offline"
-          : x.task
-            ? "On assignment"
-            : now - x.updated >= 3600
-              ? "Needs confirmation"
-              : x.zone
-                ? "Available"
-                : free(x) === 0
-                  ? "At capacity"
-                  : "Accepting birds"}
-      </b>
-      <span>
-        {now - x.updated >= 3600 ? "Stale · " : ""}
-        {stamp(x.updated)}
-      </span>
-      <p>
-        {x.zone
-          ? x.task || "No assignment"
-          : x.occupied +
-            " occupied · " +
-            x.reserved +
-            " held · " +
-            free(x) +
-            " free"}
-      </p>
-      {!x.zone && (
-        <meter
-          aria-label={x.name + " slots in use"}
-          value={x.reserved + x.occupied}
-          max={x.max || 1}
-        />
-      )}
-      <label>
-        <input
-          type="checkbox"
-          checked={a.open}
-          onChange={() => set({ ...a, open: !a.open })}
-        />
-        Available
-      </label>
-      {birds.map((b) => (
-        <label key={b}>
+      <fieldset className="accessEdit" disabled={!admin}>
+        <small>
+          {x.id} · {tx(x.zone || "Centre")}
+        </small>
+        <h2>{tx(x.name)}</h2>
+        <b className="condition">
+          {tx(
+            !x.open
+              ? "Offline"
+              : x.task
+                ? "On assignment"
+                : now - x.updated >= 3600
+                  ? "Needs confirmation"
+                  : x.zone
+                    ? "Available"
+                    : free(x) === 0
+                      ? "At capacity"
+                      : "Accepting birds",
+          )}
+        </b>
+        <span>
+          {tx(now - x.updated >= 3600 ? "Stale · " : "")}
+          {stamp(x.updated)}
+        </span>
+        <p>
+          {tx(
+            x.zone
+              ? x.task || "No assignment"
+              : x.occupied +
+                  " occupied · " +
+                  x.reserved +
+                  " held · " +
+                  free(x) +
+                  " free",
+          )}
+        </p>
+        {!x.zone && (
+          <meter
+            aria-label={tx(x.name + " slots in use")}
+            value={x.reserved + x.occupied}
+            max={x.max || 1}
+          />
+        )}
+        <label>
           <input
             type="checkbox"
-            checked={a.supports.includes(b)}
-            onChange={(e) =>
-              set({
-                ...a,
-                supports: e.target.checked
-                  ? [...a.supports, b]
-                  : a.supports.filter((q) => q !== b),
-              })
-            }
+            checked={a.open}
+            onChange={() => set({ ...a, open: !a.open })}
           />
-          {b}
+          {tx("Available ")}
         </label>
-      ))}
-      {!x.zone && (
-        <label>
-          Maximum slots
-          <input
-            type="number"
-            min="0"
-            max="20"
-            value={a.max}
-            onChange={(e) => set({ ...a, max: Number(e.target.value) })}
-          />
-        </label>
-      )}
-      <button
-        className="primary"
-        onClick={() =>
-          act("resource", {
-            id: x.id,
-            available: a.open,
-            supports: a.supports,
-            capacity: a.max,
-          })
-        }
-      >
-        Confirm status
-      </button>
-      {x.occupied > 0 && (
-        <button onClick={() => act("discharge", { id: x.id })}>
-          Discharge one
+        {birds.map((b) => (
+          <label key={b}>
+            <input
+              type="checkbox"
+              checked={a.supports.includes(b)}
+              onChange={(e) =>
+                set({
+                  ...a,
+                  supports: e.target.checked
+                    ? [...a.supports, b]
+                    : a.supports.filter((q) => q !== b),
+                })
+              }
+            />
+            {tx(b)}
+          </label>
+        ))}
+        {!x.zone && (
+          <label>
+            {tx("Maximum slots ")}
+            <input
+              type="number"
+              min="0"
+              max="20"
+              value={a.max}
+              onChange={(e) => set({ ...a, max: Number(e.target.value) })}
+            />
+          </label>
+        )}
+        <button
+          className="primary"
+          onClick={() =>
+            act("resource", {
+              id: x.id,
+              available: a.open,
+              supports: a.supports,
+              capacity: a.max,
+            })
+          }
+        >
+          {tx("Confirm status ")}
         </button>
-      )}
+        {x.occupied > 0 && (
+          <button onClick={() => act("discharge", { id: x.id })}>
+            {tx("Discharge one ")}
+          </button>
+        )}
+      </fieldset>
     </section>
   );
 }
 export function Resources({ s, act }: { s: Board; act: Act }) {
+  const tx = useText();
   const [group, filter] = useState("All");
   return (
     <>
-      <small>Volunteer and centre desk</small>
-      <h1>Resources</h1>
+      <small>{tx("Volunteer and centre desk")}</small>
+      <h1>{tx("Resources")}</h1>
       <Freshness s={s} act={act} />
       <p>
-        Confirm availability every hour to keep a resource eligible. Requeue
-        active cases before closing.
+        {tx(
+          "Confirm availability every hour to keep a resource eligible. Requeue active cases before closing. ",
+        )}
       </p>
       <div className="tabs">
         {["All", "Volunteers", "Centres"].map((g) => (
           <button key={g} aria-pressed={g === group} onClick={() => filter(g)}>
-            {g}
+            {tx(g)}
           </button>
         ))}
       </div>

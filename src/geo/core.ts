@@ -134,7 +134,7 @@ export function pins(s: Board): Pin[] {
       id: v.id,
       geo: v.geo,
       kind: "volunteer",
-      label: v.id,
+      label: v.id + (v.expires ? " GPS" : ""),
       title:
         v.name +
         " · " +
@@ -203,6 +203,7 @@ export function baseStyle(kind: string, dark: boolean) {
     bridge: dark ? "#b8a998" : "#c89865",
     street: dark ? "#545e72" : "#fffefa",
     land: ink,
+    boundary: dark ? "#e4bdef" : "#664277",
   };
   return palette[kind] || ink;
 }

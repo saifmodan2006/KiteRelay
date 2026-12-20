@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { execFileSync } from "node:child_process";
 const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader", "--enable-precise-memory-info"],
 });
@@ -13,7 +14,17 @@ const home = await browser.newPage(options);
 await home.goto("/");
 await home.locator(".hero").waitFor();
 console.log("home ms", await home.evaluate(() => performance.now()));
-const board = await (await home.request.get("/api/state")).json();
+// Benchmark generated rows only. No operator session or real board is needed.
+const board = JSON.parse(
+  execFileSync(
+    "python",
+    [
+      "-c",
+      "import time,json; from api.main import example,decorate; print(json.dumps(decorate(example(int(time.time())), 'geographic', 24, False)))",
+    ],
+    { encoding: "utf8" },
+  ),
+);
 await home.close();
 for (const n of [10, 100, 500, 1000]) {
   const page = await browser.newPage(options);
@@ -32,6 +43,10 @@ for (const n of [10, 100, 500, 1000]) {
     volunteers: rows(board.volunteers, 50, "Crew"),
     centres: rows(board.centres, 20, "Centre"),
   };
+  await page.route("**/api/session", (route) =>
+    route.fulfill({ json: { role: "dispatcher", name: "benchmark" } }),
+  );
+  await page.routeWebSocket("**/api/live", () => {});
   await page.route("**/api/state*", (route) =>
     route.fulfill({ json: fixture }),
   );

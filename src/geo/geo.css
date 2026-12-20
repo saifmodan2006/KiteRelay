@@ -715,3 +715,81 @@
     }
   }
 }
+.top select.globalLanguage {
+  width: auto;
+  min-width: 65px;
+  max-width: 100px;
+  font-size: 13px;
+  padding: 6px;
+  background: var(--panel);
+  margin: 0;
+}
+.accountBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.login,
+.fieldDesk > section {
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 16px;
+  margin: 20px auto;
+  max-width: 510px;
+}
+.login h2,
+.fieldDesk h2 {
+  margin: 12px 0;
+}
+.login label,
+.fieldDesk label {
+  display: block;
+  margin: 16px 0;
+}
+.login button {
+  width: 100%;
+}
+.fieldDesk {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+  gap: 12px;
+  max-width: 1060px;
+  margin: auto;
+}
+.fieldDesk > section {
+  width: 100%;
+}
+.sharing {
+  color: var(--accent);
+}
+.accessEdit {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+@media (max-width: 500px) {
+  .top > div {
+    gap: 4px;
+  }
+  .top select.globalLanguage {
+    width: 74px;
+    padding: 5px 1px;
+    font-size: 12px;
+  }
+  .top .brand {
+    font-size: 18px;
+    gap: 3px;
+  }
+  .top .menu {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .top .brand img {
+    width: 27px;
+  }
+}

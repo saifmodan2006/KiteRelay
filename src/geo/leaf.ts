@@ -33,7 +33,8 @@ export function start({
   const base = L.geoJSON(data, { interactive: false });
   if (tiles && tileURL) L.tileLayer(tileURL).once("tileerror", fail).addTo(map);
   else base.addTo(map);
-  let theme: boolean | undefined;
+  let theme: boolean | undefined,
+    shown = false;
   root.dataset.ready = "true";
   const overlays = L.layerGroup().addTo(map);
   return {
@@ -59,8 +60,9 @@ export function start({
       map.off("move moveend click");
       map.remove();
     },
-    draw({ dark, lines, cells, heat, intensity }) {
-      if (theme !== dark) {
+    draw({ dark, lines, cells, heat, intensity, boundaries }) {
+      if (theme !== dark || shown !== boundaries) {
+        shown = boundaries;
         theme = dark;
         root.style.backgroundColor = baseStyle("land", dark);
         base.setStyle((f) => {
@@ -68,7 +70,8 @@ export function start({
           return {
             color: baseStyle(kind, dark),
             weight: widths[kind],
-            opacity: 1,
+            opacity: kind === "boundary" && !boundaries ? 0 : 1,
+            dashArray: kind === "boundary" ? "6 4" : undefined,
             fillOpacity: 1,
           };
         });

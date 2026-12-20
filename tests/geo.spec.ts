@@ -1,3 +1,5 @@
+import { signIn } from "./signIn";
+test.beforeEach(async ({ page }) => signIn(page));
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const button = (p: Page, name: string) =>
@@ -124,6 +126,7 @@ test("no WebGL, language, mobile theme and list fallback", async ({
     serviceWorkers: "block",
     viewport: { width: 360, height: 800 },
   });
+  await signIn(p);
   await p.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
@@ -165,6 +168,11 @@ test("cluster selection, measurement, engine switching and approximate device fi
   await p.goto("/#Operations");
   await p.locator(".engine[data-ready]").waitFor();
   await button(p, "Map tools").click();
+  await button(p, "Taluka boundaries").click();
+  await expect(button(p, "Taluka boundaries")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await button(p, "Switch map").click();
   await expect(p.locator(".leaflet-container")).toBeVisible();
   await button(p, "Measure").click();

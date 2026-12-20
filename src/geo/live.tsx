@@ -23,7 +23,7 @@ export function useLive(page: string, flash: (m: string) => void) {
     [offline, O] = useState(!navigator.onLine),
     [channel, status] = useState("Polling"),
     [sync, stamp] = useState(0),
-    [mode, modeSet] = useState("geographic"),
+    [mode, modeSet] = useState("road"),
     [speed, speedSet] = useState(24),
     [priority, prioritySet] = useState(false),
     [alerts, save] = useState<string[]>([]);
@@ -48,10 +48,16 @@ export function useLive(page: string, flash: (m: string) => void) {
       const r = await fetch(
         "/api/state" +
           query({ mode, speed, priorityMode: priority }) +
+          "&location=" +
+          (old?.locationRevision || 0) +
           "&since=" +
           since,
         { signal: AbortSignal.any([c.signal, AbortSignal.timeout(16000)]) },
       );
+      if (r.status === 403) {
+        window.dispatchEvent(new Event("kr-expired"));
+        return;
+      }
       if (!r.ok) throw Error();
       const next = await r.json();
       if (c.signal.aborted || (old && next.version < old.version)) return;
@@ -118,6 +124,7 @@ export function useLive(page: string, flash: (m: string) => void) {
   useEffect(() => {
     if (!enabled) {
       S(undefined);
+      save([]);
       previous.current = undefined;
       return;
     }
@@ -137,7 +144,9 @@ export function useLive(page: string, flash: (m: string) => void) {
         if (
           live &&
           previous.current &&
-          JSON.parse(e.data).version > previous.current.version
+          (JSON.parse(e.data).version > previous.current.version ||
+            JSON.parse(e.data).locationRevision !==
+              previous.current.locationRevision)
         )
           void refresh();
       };
@@ -153,6 +162,17 @@ export function useLive(page: string, flash: (m: string) => void) {
     }
     void refresh();
     connect();
+    const expiry = setInterval(() => {
+      if (
+        previous.current?.volunteers.some(
+          (v) => v.expires && v.expires * 1000 <= Date.now(),
+        )
+      ) {
+        previous.current = undefined;
+        S(undefined);
+        void refresh();
+      }
+    }, 1000);
     const poll = setInterval(() => void refresh(false), 6000);
     return () => {
       live = false;
@@ -160,6 +180,7 @@ export function useLive(page: string, flash: (m: string) => void) {
       ws?.close();
       clearTimeout(timer);
       clearInterval(poll);
+      clearInterval(expiry);
     };
   }, [enabled, speed, mode, priority]);
   return {
