@@ -74,8 +74,15 @@ test("mobile deep links, translations and offline preset", async ({
   await page.getByRole("combobox", { name: "Language" }).selectOption("2");
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("0");
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
   await page.reload();
+  await expect(
+    page.getByRole("heading", { name: /A lifeline for injured birds/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Compare routes" }).click();
+  await expect(page).toHaveURL(/\/compare$/);
   await expect(page.getByRole("combobox", { name: "Scenario" })).toBeVisible();
 });

@@ -2,16 +2,13 @@ import { useText } from "./translate";
 import { useState, useEffect } from "react";
 import {
   ArrowRight,
-  MapPin,
   Search,
   Route,
   ClipboardPenLine,
   Hospital,
-  ShieldCheck,
   ArrowUpRight,
 } from "lucide-react";
-import illustration from "./uttarayan.webp";
-import mobile from "./uttarayan-mobile.webp";
+import { HomeHero } from "./HomeHero";
 import { Bird } from "./Lab";
 import { api, type Row } from "./model";
 import data from "./results.json";
@@ -128,54 +125,21 @@ export function Home({ go }: { go: Go }) {
     data.filter((x) => x.name === name).reduce((a, x) => a + x.assigned, 0);
   return (
     <>
-      <section className="hero">
-        <div className="wrap">
-          <div className="intro">
-            <small>
-              <MapPin />
-              {tx(" Ahmedabad, Gujarat ")}
-              <span />
-              {tx(" Uttarayan ")}
-            </small>
-            <h1>
-              {tx("A lifeline for ")}
-              <br />
-              <em>{tx("injured birds.")}</em>
-            </h1>
-            <p>
-              {tx(
-                "During Gujarat’s kite festival, kite strings can injure birds. KiteRelay connects a report to a volunteer and a treatment centre with room to help. ",
-              )}
-            </p>
-            <div className="actions">
-              <button className="primary" onClick={() => go("Report a bird")}>
-                {tx("Report a bird ")}
-                <ArrowRight />
-              </button>
-              <button onClick={() => go("Track")}>
-                <Search />
-                {tx(" Track report ")}
-              </button>
-            </div>
-            <div className="notice">
-              <ShieldCheck />
-              {tx("Simulation only. Reports do not reach live rescuers. ")}
-            </div>
-          </div>
-          <picture style={{ display: "contents" }}>
-            <source media="(max-width: 820px)" srcSet={mobile} />
-            <img
-              src={illustration}
-              fetchPriority="high"
-              width="1536"
-              height="1024"
-              alt={tx(
-                "A black kite soars above Ahmedabad rooftops and paper kites at sunset",
-              )}
-            />
-          </picture>
-        </div>
-      </section>
+      <HomeHero
+        description={tx(
+          "During Gujarat’s kite festival, kite strings can injure birds. KiteRelay connects a report to a volunteer and a treatment centre with room to help. ",
+        )}
+        notice={tx("Simulation only. Reports do not reach live rescuers. ")}
+      >
+        <button className="primary" onClick={() => go("Report a bird")}>
+          {tx("Report a bird ")}
+          <ArrowRight />
+        </button>
+        <button onClick={() => go("Track")}>
+          <Search />
+          {tx(" Track report ")}
+        </button>
+      </HomeHero>
       <div className="geoPromo">
         <b>{tx("See both rescues on the Ahmedabad map")}</b>
         <button onClick={() => go("Geographical lab")}>

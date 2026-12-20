@@ -26,7 +26,7 @@ The mobile browser test moves from Ahmedabad to Mumbai and checks the world view
 
 ## Catalyst simulator candidate
 
-`npm run build:catalyst` and `npx playwright test -c catalyst.config.ts` run separately from the rescue desk. The two local browser tests cover the same-origin solver, estimated routes, API isolation, oversized input handling, map attribution, mobile deep links, language selection and an offline reload of the synthetic preset. The [Render preview](https://kiterelay-demo.onrender.com/) also passed the public health and navigation checks. Its synthetic fixture assigned one case with nearest-first and two with KiteRelay, with estimated routes. A rescue command returned HTTP 405. No public Catalyst URL or physical handset was tested. See [deployment status](deployment-catalyst.md).
+`npm run build:catalyst` and `npx playwright test -c catalyst.config.ts` run separately from the rescue desk. The two local browser tests cover the same-origin solver, estimated routes, API isolation, oversized input handling, map attribution, mobile deep links, language selection and an offline reload of the synthetic preset. The [Render preview](https://kiterelay-demo.onrender.com/) also passed the public health and navigation checks. Its synthetic fixture assigned one case with nearest-first and two with KiteRelay, with estimated routes. A rescue command returned HTTP 405. A browser smoke test on the default Catalyst Production URL loaded the illustrated landing page and returned the expected route comparison. The custom hostname and physical handsets still require verification. See [deployment status](deployment-catalyst.md).
 
 ## Website GPS
 

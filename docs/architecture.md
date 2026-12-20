@@ -26,4 +26,4 @@ flowchart LR
     Assets -->|Static shell and presets only| Cache[Browser service worker]
 ```
 
-The simulator has a separate server entry point and builds the existing geographical studio. The [public Render service](https://kiterelay-demo.onrender.com/) pulls a versioned Docker Hub image that contains only the simulator. Solver edits are request-scoped and guided simulation state is held in the browser. The same implementation builds an AppSail ZIP for Catalyst, where hosting is pending account verification. See [deployment](deployment-catalyst.md) and [costs](costs.md).
+The simulator has a separate server entry point and builds the existing geographical studio. The [public Render service](https://kiterelay-demo.onrender.com/) pulls a versioned Docker Hub image that contains only the simulator. Solver edits are request-scoped and guided simulation state is held in the browser. The same implementation serves the [Catalyst Production simulator](https://kiterelay-demo-50049249740.catalystappsail.in/) as a Python AppSail service. See [deployment](deployment-catalyst.md) and [costs](costs.md).

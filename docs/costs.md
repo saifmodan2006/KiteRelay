@@ -2,7 +2,7 @@
 
 Zoho documents a separate student offer with up to $250 of qualifying usage over six months and application suspension at the limit. It requires no payment method. The general Pay As You Go tier can bill usage beyond its allowance. Generic account credits that require a payment method are outside KiteRelay’s deployment constraints. [Student program](https://catalyst.zoho.com/students/) · [Pay As You Go free tier](https://docs.catalyst.zoho.com/en/deployment-and-billing/billing/free-tier/) · [General credits](https://docs.catalyst.zoho.com/en/deployment-and-billing/billing/avail-250-credit/)
 
-On 20 December 2026 the signed-in Catalyst India console showed Pay As You Go, $7.5634 in current December net usage for the existing organization and an $11.6535 forecast. Its budget screen offered email alerts. Student enrollment for this organization, available student credits, expiration, payment status, AppSail availability and production coverage could not be verified. No Catalyst resources or billing settings were changed. KiteRelay added ₹0 in cloud spend.
+Before creating a deployment or a custom-domain mapping under a zero-spend requirement, verify that the selected organization and production service are covered by active student credits and that service suspends at the limit. Catalyst meters Development and Production against a shared allowance, and Pay As You Go can apply a project minimum. Keep organization-specific balances and billing evidence in private operational records. [Development billing](https://docs.catalyst.zoho.com/en/faq/billing/development-environment-billing/) · [Pay As You Go](https://docs.catalyst.zoho.com/en/deployment-and-billing/billing/pay-as-you-go-model/)
 
 ## Simulator usage scenarios
 

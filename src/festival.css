@@ -146,17 +146,30 @@ main.landing {
   margin: 29px 0 19px;
   gap: 13px;
 }
-.actions button {
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.actions a:not(.primary) {
+  color: inherit;
+}
+.actions :is(button, a) {
   min-height: 52px;
   padding: 12px 22px;
   font-size: 16px;
   gap: 11px;
 }
-.actions button:not(.primary) {
+.actions :is(button, a):not(.primary) {
   background: transparent;
   border-color: #9e8f7e;
 }
-.actions button:not(.primary):hover {
+.actions :is(button, a):not(.primary):hover {
   background: var(--cream);
 }
 .notice {
@@ -457,7 +470,7 @@ meter::-moz-meter-bar {
   .intro p {
     font-size: 16px;
   }
-  .actions button {
+  .actions :is(button, a) {
     padding-inline: 14px;
     font-size: 14px;
   }
@@ -505,7 +518,7 @@ meter::-moz-meter-bar {
   .actions {
     margin: 21px 0 12px;
   }
-  .actions button {
+  .actions :is(button, a) {
     min-height: 48px;
   }
   .split,
@@ -578,7 +591,7 @@ meter::-moz-meter-bar {
     font-size: 15px;
     line-height: 1.55;
   }
-  .actions button {
+  .actions :is(button, a) {
     flex: 1;
     padding: 9px 5px;
     gap: 6px;
@@ -604,7 +617,7 @@ meter::-moz-meter-bar {
   }
 }
 @media (max-width: 359px) {
-  .actions button,
+  .actions :is(button, a),
   .switcher button {
     font-size: 13px;
   }

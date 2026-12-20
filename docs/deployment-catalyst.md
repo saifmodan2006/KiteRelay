@@ -27,9 +27,13 @@ The image runs as a non-root user and contains the same stateless simulation as 
 
 The [public demo](https://kiterelay-demo.onrender.com/) runs `modansaif/kiterelay-demo:54cc464` in Render’s Singapore region on a Free web service. The workspace has no payment card, and Render suspends free services when the applicable usage limits are reached. The service uses `/api/health` for readiness and may take a minute to wake after inactivity. [Docker Hub image](https://hub.docker.com/r/modansaif/kiterelay-demo/tags) · [Render Free plan](https://render.com/docs/free)
 
+## Current deployments
+
+The [Catalyst Production simulator](https://kiterelay-demo-50049249740.catalystappsail.in/) and the [Development simulator](https://kiterelay-demo-50049249740.development.catalystappsail.in/) serve the illustrated landing page at the root. The route comparison, guided simulation and replay use same-origin assets and solver requests. The [custom-domain rollout](custom-domain.md) is pending billing verification.
+
 ## Account gate and deployment
 
-The inspected India organization reports Pay As You Go and existing usage beyond its displayed monthly free deduction. Deploy only after the target project is shown to qualify for card-free student usage including production AppSail, with a verified remaining balance, expiry and suspension at the cap. See [costs](costs.md).
+For a zero-spend rollout, verify student coverage for Production AppSail and domain mapping, including the remaining balance, expiry and hard suspension at the cap. See [costs](costs.md).
 
 1. In the verified student organization, create a separate KiteRelay project. Confirm AppSail and managed Python 3.12 in the project’s India console.
 2. In development, select Catalyst-managed AppSail, choose Python 3.12 and upload `kiterelay-demo.zip`. Use `python3 -m api.catalyst_demo` as the startup command. AppSail injects `X_ZOHO_CATALYST_LISTEN_PORT`. Start at 256 MB and default disk only if covered by the allowance. Review peak working memory before choosing a smaller allocation. The app requires no credentials or external routing configuration.

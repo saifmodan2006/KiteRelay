@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / ".catalyst-build"
@@ -83,11 +83,14 @@ def main():
             check=True,
         )
         archive = OUTPUT / "kiterelay-demo.zip"
-        with ZipFile(archive, "w", compression=ZIP_DEFLATED) as zipped:
+        with ZipFile(archive, "w") as zipped:
             for path in sorted(source.rglob("*")):
                 relative = path.relative_to(source)
                 if path.is_file() and relative.parts[0] not in {"bin", "Scripts"}:
-                    zipped.write(path, relative)
+                    entry = ZipInfo(relative.as_posix())
+                    entry.create_system = 3
+                    entry.external_attr = 0o100644 << 16
+                    zipped.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
     print(archive, flush=True)
 
 

@@ -30,7 +30,7 @@ Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetma
 
 ## AWS local and Catalyst simulator
 
-Try the [public dispatch simulator](https://kiterelay-demo.onrender.com/) on Render. It runs the same synthetic React and FastAPI demo packaged for AppSail, using the [KiteRelay Docker image](https://hub.docker.com/r/modansaif/kiterelay-demo/tags). The free service sleeps between visits and can take a minute to wake. The Catalyst project is waiting on [student billing verification](docs/costs.md).
+Try the [public dispatch simulator](https://kiterelay-demo.onrender.com/) on Render. It runs the same synthetic React and FastAPI demo packaged for AppSail, using the [KiteRelay Docker image](https://hub.docker.com/r/modansaif/kiterelay-demo/tags). The free service sleeps between visits and can take a minute to wake. The [Catalyst Production simulator](https://kiterelay-demo-50049249740.catalystappsail.in/) opens the illustrated landing page. The [custom-domain rollout](docs/custom-domain.md) is pending billing verification.
 
 The [architecture](docs/architecture.md) covers the rescue desk and simulator. Run [the SAM Local exercise](docs/aws-local.md) for a full DynamoDB report, planner decision and reservation verified by a Lambda invocation. See the [storage guarantees](docs/database.md), [security boundaries](docs/security.md) and [Winter Hacks submission kit](docs/hackathon.md).
 
