@@ -1,10 +1,11 @@
 """Build a Linux AppSail zip from allowlisted application sources and the demo UI."""
 
+import csv
 import os
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -30,6 +31,20 @@ PACKAGES = {
     "typing_extensions",
     "uvicorn",
 }
+
+
+def remove_launcher_records(source: Path) -> None:
+    # pip creates launchers outside the package directory before moving them
+    # into bin or Scripts. The archive excludes them and their machine paths.
+    for record in source.glob("*.dist-info/RECORD"):
+        with record.open(encoding="utf-8", newline="") as stream:
+            rows = [
+                row
+                for row in csv.reader(stream)
+                if PurePosixPath(row[0]).parts[0] not in {"..", "bin", "Scripts"}
+            ]
+        with record.open("w", encoding="utf-8", newline="") as stream:
+            csv.writer(stream, lineterminator="\n").writerows(rows)
 
 
 def main():
@@ -82,6 +97,7 @@ def main():
             ],
             check=True,
         )
+        remove_launcher_records(source)
         archive = OUTPUT / "kiterelay-demo.zip"
         with ZipFile(archive, "w") as zipped:
             for path in sorted(source.rglob("*")):
