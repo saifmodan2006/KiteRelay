@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+.env
+__pycache__/
+.*cache/
+.aws-sam/
+test-results/
+playwright-report/
+*.log
+*.webm
+*.mp4
+*.tsbuildinfo

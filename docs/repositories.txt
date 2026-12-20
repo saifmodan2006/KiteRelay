@@ -1,0 +1,23 @@
+shadcn-ui/ui | 2026-12-19 | MIT | False | Composable, accessible components with thoughtful defaults. Build your own component library with code you can customize, extend, and make your own.
+radix-ui/primitives | 2026-12-17 | MIT | False | Radix Primitives is an open-source UI component library for building high-quality, accessible design systems and web apps. Maintained by @workos.
+lucide-icons/lucide | 2026-12-17 | NOASSERTION | False | Beautiful & consistent icon toolkit made by the community. Lucide is an open-source icon library that provides 2000+ vector (svg) files for displaying icons and symbols in digital and non-digital projects. 
+TanStack/query | 2026-12-18 | MIT | False | 🤖 Powerful asynchronous state management, server-state utilities and data fetching for the web. TS/JS, React Query, Solid Query, Svelte Query and Vue Query.
+react-hook-form/react-hook-form | 2026-12-20 | MIT | False | 📋 React Hooks for form state management and validation (Web + React Native)
+i18next/react-i18next | 2026-12-19 | MIT | False | react-i18next connects i18next to React: useTranslation and Trans in your components, the same translation files and t() as everywhere else.
+maplibre/maplibre-gl-js | 2026-12-19 | NOASSERTION | False | MapLibre GL JS - Interactive vector tile maps in the browser
+Leaflet/Leaflet | 2026-12-17 | BSD-2-Clause | False | 🍃 number one JavaScript library for interactive maps 🇺🇦
+d3/d3 | 2026-12-12 | ISC | False | Bring data to life with SVG, Canvas and HTML. :bar_chart::chart_with_upwards_trend::tada:
+fastapi/fastapi | 2026-12-19 | MIT | False | FastAPI framework, high performance, easy to learn, fast to code, ready for production
+google/or-tools | 2026-12-19 | Apache-2.0 | False | Google's Operations Research tools:
+networkx/networkx | 2026-12-18 | NOASSERTION | False | Network Analysis in Python
+boto/boto3 | 2026-12-18 | Apache-2.0 | False | AWS SDK for Python (Boto3)
+aws/aws-sam-cli | 2026-12-18 | Apache-2.0 | False | CLI tool to build, test, debug, and deploy Serverless applications using AWS SAM
+aws-powertools/powertools-lambda-python | 2026-12-16 | MIT-0 | False | A developer toolkit to implement Serverless best practices and increase developer velocity.
+microsoft/playwright | 2026-12-20 | Apache-2.0 | False | Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API. 
+dequelabs/axe-core | 2026-12-17 | MPL-2.0 | False | Accessibility engine for automated Web UI testing
+astral-sh/ruff | 2026-12-19 | MIT | False | An extremely fast Python linter and code formatter, written in Rust.
+vitest-dev/vitest | 2026-12-18 | MIT | False | Next generation testing framework powered by Vite.
+dexie/Dexie.js | 2026-12-18 | Apache-2.0 | False | A Minimalistic Wrapper for IndexedDB
+facebook/react | 2026-12-19 | MIT | False | The library for web and native user interfaces.
+vitejs/vite | 2026-12-18 | MIT | False | Next generation frontend tooling. It's fast!
+Kludex/mangum | 2026-10-25 | MIT | False | AWS Lambda support for ASGI applications
