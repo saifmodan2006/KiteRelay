@@ -86,7 +86,13 @@ def execute(m):
             if item(key):
                 continue
             raise ValueError("Board changed. Review the refreshed plan.")
-        result = change(s, m, int(time.time()))
+        try:
+            result = change(s, m, int(time.time()))
+        except ValueError:
+            # A parallel retry may have committed between our two reads.
+            if item(key):
+                continue
+            raise
         try:
             db.transact_write_items(
                 TransactItems=[

@@ -64,7 +64,6 @@ try {
     "The server committed this report. We interrupted the reply.\nIndexedDB still holds the original request.",
     5,
   );
-  await click("Retry");
   await p.getByText(/Report received/).waitFor();
   await say(
     "Retry reuses the request ID. DynamoDB returns the saved receipt.\nOnly one new report exists.",
@@ -82,6 +81,7 @@ try {
     "The planner maximizes feasible assignments first,\nthen minimizes total simulated distance.",
   );
   await click("Confirm assignment");
+  await p.getByRole("button", { name: "Accept", exact: true }).waitFor();
   await click("Resources");
   await p.getByText("0 occupied · 1 held · 0 free").waitFor();
   await say(

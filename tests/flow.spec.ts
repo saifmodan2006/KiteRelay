@@ -96,6 +96,7 @@ test("duplicate review, rejection, reassignment, exhaustion, handover", async ({
   await click(p, "Review");
   await p.getByText(/100\/100/).waitFor();
   await click(p, "Merge with KR-101");
+  await expect(p.getByText("No cases in this queue.")).toBeVisible();
   await click(p, "Active");
   await click(p, "Confirm assignment");
   await click(p, "Reject");
@@ -161,4 +162,22 @@ test("Gujarati offline report and Hindi lost response recovery", async ({
       (x: { description: string }) => x.description === "धागे में फंसा",
     ),
   ).toHaveLength(1);
+});
+
+test("cached shell restores pending data after an offline reload", async ({
+  page: p,
+  context,
+}) => {
+  await p.goto("/#Report%20a%20bird");
+  await p.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await p.locator("textarea").fill("Bird on a branch");
+  await context.setOffline(true);
+  await click(p, "Send report");
+  await expect(p.getByText("Saved on device", { exact: false })).toBeVisible();
+  await p.reload();
+  await expect(p.getByText("Saved on device", { exact: false })).toBeVisible();
+  await context.setOffline(false);
+  await expect(p.getByText(/Report received/)).toBeVisible();
 });

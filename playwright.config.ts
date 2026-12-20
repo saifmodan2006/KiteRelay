@@ -17,7 +17,7 @@ export default defineConfig({
     },
     {
       command:
-        "npm exec vite -- preview --port 4181 --host 127.0.0.1 --strictPort",
+        "npm exec vite -- preview --bypass-lock --port 4181 --host 127.0.0.1 --strictPort",
       env: { TEST_API: "1" },
       url: "http://127.0.0.1:4181",
     },

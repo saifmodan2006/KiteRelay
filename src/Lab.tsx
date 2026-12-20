@@ -238,7 +238,9 @@ export function Lab({ go }: { go: (p: string) => void }) {
           Connection failed · Retry
         </button>
       ) : (
-        <p role="status">Calculating routes…</p>
+        <p className="calculating" role="status">
+          Calculating routes…
+        </p>
       )}
       <section className="tune">
         <header>

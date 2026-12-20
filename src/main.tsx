@@ -115,6 +115,7 @@ function App() {
     [s, S] = useState<Board>(),
     [offline, O] = useState(false),
     [msg, F] = useState("");
+  const [saving, setSaving] = useState(false);
   const go = (p: string) => {
     location.hash = p;
     M(false);
@@ -147,6 +148,7 @@ function App() {
   }, []);
   async function act(action: string, fields: Record<string, unknown>) {
     try {
+      setSaving(true);
       await api("command", {
         action,
         version: s?.version,
@@ -160,6 +162,8 @@ function App() {
       F(String(e));
       await refresh();
       return false;
+    } finally {
+      setSaving(false);
     }
   }
   return (
@@ -191,7 +195,7 @@ function App() {
           </nav>
         </div>
       </header>
-      <main>
+      <main inert={saving} aria-busy={saving}>
         {page !== pages[0] && (
           <button className="back" onClick={() => go(pages[0])}>
             <ArrowLeft /> Dispatch lab
