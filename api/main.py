@@ -24,9 +24,14 @@ async def unavailable(request, error):
 
 @app.get("/api/health")
 def health():
+    board = store.read()
     return {
+        "table": store.table,
+        "reports": len(board["cases"]),
+        "holds": sum(c["reserved"] for c in board["centres"]),
+        "occupied": sum(c["occupied"] for c in board["centres"]),
         "storage": "DynamoDB Local" if store.local else "DynamoDB",
-        "revision": store.read()["version"],
+        "revision": board["version"],
     }
 
 

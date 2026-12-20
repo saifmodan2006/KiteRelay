@@ -11,10 +11,47 @@ import "@fontsource/noto-sans-gujarati/gujarati-400.css";
 import "@fontsource/noto-sans-devanagari/devanagari-400.css";
 import "./style.css";
 function Evidence() {
+  const [health, H] = useState<{
+    storage: string;
+    revision: number;
+    table: string;
+    reports: number;
+    holds: number;
+    occupied: number;
+  }>();
+  const [failed, fail] = useState(false);
+  function read() {
+    fail(false);
+    api<NonNullable<typeof health>>("health")
+      .then(H)
+      .catch(() => fail(true));
+  }
+  useEffect(() => {
+    read();
+  }, []);
   return (
     <>
       <small>Benchmark · Seed 2026</small>
       <h1>Where capacity matters</h1>
+      <section className="evidence">
+        <small>Storage inspection · Boto3 GetItem</small>
+        {failed ? (
+          <p>Read failed</p>
+        ) : health ? (
+          <>
+            <h2>
+              {health.storage} · revision {health.revision}
+            </h2>
+            <p>
+              Table {health.table} · {health.reports} reports · {health.holds}{" "}
+              reserved · {health.occupied} occupied
+            </p>
+          </>
+        ) : (
+          <p>Reading…</p>
+        )}
+        <button onClick={read}>Refresh storage</button>
+      </section>
       <p>
         1,200 simulations · 400 per workload · Same birds, order, distances,
         eligibility and slots in each pair.
