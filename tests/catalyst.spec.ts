@@ -18,6 +18,9 @@ test("same-origin simulator and bounded, read-only API", async ({
   await expect(
     page.getByRole("link", { name: /OpenStreetMap/i }).first(),
   ).toBeVisible();
+  await expect(
+    page.locator(".maplibregl-canvas, .leaflet-container").first(),
+  ).toBeVisible();
   const health = await request.get("/api/health");
   expect(health.headers()["cache-control"]).toBe("no-store");
   expect(await health.json()).toMatchObject({

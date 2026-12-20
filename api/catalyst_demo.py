@@ -6,9 +6,12 @@ from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
+from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.requests import ClientDisconnect
 from starlette.staticfiles import StaticFiles
 
 from .geo import Scenario
@@ -21,25 +24,41 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=4)
 
 
-@app.middleware("http")
-async def response_headers(request, call_next):
-    response = await call_next(request)
-    path = request.url.path
-    if path == "/api" or path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store"
-    elif path.startswith("/assets/") and response.status_code in (200, 206, 304):
-        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    else:
-        response.headers["Cache-Control"] = "no-cache"
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "img-src 'self' data: blob:; worker-src 'self' blob:; "
-        "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
-    )
-    return response
+class DemoHeaders:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        async def send_headers(message):
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                path = scope["path"]
+                if path == "/api" or path.startswith("/api/"):
+                    headers["Cache-Control"] = "no-store"
+                elif path.startswith("/assets/") and message["status"] in (
+                    200,
+                    206,
+                    304,
+                ):
+                    headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                else:
+                    headers["Cache-Control"] = "no-cache"
+                headers["X-Content-Type-Options"] = "nosniff"
+                headers["Referrer-Policy"] = "no-referrer"
+                headers["Permissions-Policy"] = (
+                    "geolocation=(), camera=(), microphone=()"
+                )
+                headers["Content-Security-Policy"] = (
+                    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                    "img-src 'self' data: blob:; worker-src 'self' blob:; "
+                    "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+                )
+            await send(message)
+
+        await self.app(scope, receive, send_headers)
+
+
+app.add_middleware(DemoHeaders)
 
 
 @app.get("/api/health")
@@ -69,15 +88,20 @@ async def scenario(
     ):
         raise HTTPException(415, "Expected JSON")
     body = bytearray()
-    async for chunk in request.stream():
-        if len(body) + len(chunk) > 16_384:
-            raise HTTPException(413, "Scenario is too large")
-        body.extend(chunk)
+    try:
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > 16_384:
+                raise HTTPException(413, "Scenario is too large")
+            body.extend(chunk)
+    except ClientDisconnect as exc:
+        raise HTTPException(400, "Incomplete scenario") from exc
     try:
         model = Scenario.model_validate_json(body)
     except ValidationError as exc:
         raise HTTPException(422, "Invalid scenario") from exc
-    return compare(model, mode, speed, priority, use_osrm=False)
+    return await run_in_threadpool(
+        compare, model, mode, speed, priority, use_osrm=False
+    )
 
 
 @app.api_route("/", methods=["GET", "HEAD"])

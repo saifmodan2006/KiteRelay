@@ -192,9 +192,13 @@ def main():
                 env_file,
                 "--event",
                 ROOT / "tools/sam-health-event.json",
+                "--parameter-overrides",
+                "RelayTimeout=90",
                 cwd=working,
                 stdout=subprocess.PIPE,
             )
+            if not invoked.stdout.strip():
+                raise RuntimeError("SAM Local completed without a Lambda response")
             result = json.loads(invoked.stdout)
             health = json.loads(result["body"])
             assert result["statusCode"] == 200, result

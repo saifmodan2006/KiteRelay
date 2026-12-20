@@ -6,6 +6,7 @@ import os
 import time
 
 import boto3
+from botocore.config import Config
 
 from .domain import change, require
 from .planner import example
@@ -22,9 +23,15 @@ db = boto3.client(
     region_name=os.getenv("AWS_REGION", "ap-south-1"),
     **(
         dict(
-            endpoint_url=os.getenv("DYNAMO_URL", "http://127.0.0.1:8042"),
+            endpoint_url=os.getenv("DYNAMO_URL") or "http://127.0.0.1:8042",
             aws_access_key_id="demo",
             aws_secret_access_key="demo",
+            config=Config(
+                connect_timeout=2,
+                read_timeout=3,
+                retries={"total_max_attempts": 2, "mode": "standard"},
+                proxies={},
+            ),
         )
         if local
         else {}
