@@ -42,6 +42,22 @@ def send(action, status=200, **kw):
     return res.json()
 
 
+def test_reconfirm_preserves_unavailable_and_reserved():
+    send("assign", id="KR-101", v="V1", c="River")
+    send("resource", id="V2", available=False, supports=["Raptor"])
+    board = store.read()
+    for r in board["volunteers"] + board["centres"]:
+        r["updated"] -= 3601
+    store.db.put_item(TableName=store.table, Item=store.board(board))
+    send("reconfirm")
+    after = store.read()
+    assert after["volunteers"][1] == board["volunteers"][1]
+    assert after["volunteers"][0]["task"] == "KR-101"
+    assert after["centres"][0]["reserved"] == 1
+    assert after["centres"][1]["updated"] > board["centres"][1]["updated"]
+    send("reconfirm", 409)
+
+
 def test_counterfactual():
     before = store.read()
     args = dict(version=0, id="KR-101", v="V1", c="Garden")

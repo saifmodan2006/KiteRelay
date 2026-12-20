@@ -4,7 +4,7 @@
 
 **YouTube title** — KiteRelay | Saving a specialist slot during Uttarayan | AWS Winter Hacks 2026
 
-**Description** — Two injured birds, two volunteers and one specialist slot in a simulated Ahmedabad rescue desk. Watch the dispatch comparison, offline retry after a committed write, a live Boto3 read from DynamoDB Local and a verified handover. Built by Saif Modan for AWS × WeMakeDevs Winter Hacks. Synthetic scenarios only. Code and methodology at https://github.com/saifmodan2006/KiteRelay. OpenAI Codex assisted with research, design, engineering, verification and recording.
+**Description** — Two injured birds, two volunteers and one specialist slot in a simulated Ahmedabad rescue desk. Watch the dispatch comparison, offline retry after a committed write, a live Boto3 read from DynamoDB Local and a verified handover. Built by Saif Modan for AWS × WeMakeDevs Winter Hacks. Synthetic scenarios only. Code and methodology at https://github.com/saifmodan2006/KiteRelay. OpenAI Codex assisted with research, design, engineering, verification and recording. OpenAI ImageGen created the landing illustration.
 
 The [timed narration](../demo.srt) is a word-for-word script for the recorded browser sequence. The local MP4 contains burned-in captions and no audio. If recording voice, read the cues at their marked times and keep the final export under three minutes.
 
@@ -14,9 +14,10 @@ The [timed narration](../demo.srt) is a word-for-word script for the recorded br
 | 21–27 s | Both algorithms tie after adding a Garden slot |
 | 27–45 s | Report, real response interruption, IndexedDB pending state and replay |
 | 45–58 s | Duplicate factors, human merge and dispatch recommendation |
-| 58–72 s | Held resource and live Boto3 storage read showing revision, counts and table |
-| 72–84 s | Simulated acceptance, transit, code verification and activity |
-| 84–98 s | Benchmark trade-offs and real-world limits |
+| 58–65 s | Manual route preview and the affected raptor |
+| 65–79 s | Held resource and live Boto3 storage read showing revision, counts and table |
+| 79–92 s | Simulated acceptance, transit, code verification and activity |
+| 92–106 s | Benchmark trade-offs and real-world limits |
 
 ### Re-record
 
@@ -24,14 +25,14 @@ With the README environment active, DynamoDB running, Chromium installed, FFmpeg
 
 ~~~bash
 npx playwright test -c capture.config.ts
-ffmpeg -i demo.webm -vf "pad=1440:1100:0:0:color=0x103B36,subtitles=demo.srt:force_style='FontName=Arial,FontSize=9,Outline=0,Shadow=0,MarginV=7'" -c:v libx264 -crf 20 -preset veryfast -pix_fmt yuv420p -movflags +faststart KiteRelay.mp4
+ffmpeg -i demo.webm -vf "pad=1440:1100:0:0:color=0x20263A,subtitles=demo.srt:force_style='FontName=Arial,FontSize=9,Outline=0,Shadow=0,MarginV=7'" -c:v libx264 -crf 20 -preset veryfast -pix_fmt yuv420p -movflags +faststart KiteRelay-Festival.mp4
 ~~~
 
 ## Submission text
 
 During Gujarat’s winter kite festival, rescuers can face several calls at once. What happens when the nearest centre is also the only one equipped for another bird? KiteRelay is a synthetic Ahmedabad dispatch desk that finds the most feasible rescues before minimizing route distance. Citizens report in three languages. Coordinators review duplicates, volunteers accept assignments and centres verify handovers.
 
-Boto3 transactions in DynamoDB Local bind each board revision to a durable request receipt. A dropped reply can be retried without duplicating the report. The FastAPI service includes a Lambda adapter and SAM infrastructure for a future IAM-protected API. The demo runs locally. In 1,200 seeded comparisons, KiteRelay assigned 74 additional cases and tied on 1,127 scenarios. These are simulations, with no live partner or medical claims. OpenAI Codex assisted with research, implementation, design, testing, documentation and demo capture. Impeccable informed interface review.
+Boto3 transactions in DynamoDB Local bind each board revision to a durable request receipt. A dropped reply can be retried without duplicating the report. The FastAPI service includes a Lambda adapter and SAM infrastructure for a future IAM-protected API. The demo runs locally. In 1,200 seeded comparisons, KiteRelay assigned 74 additional cases and tied on 1,127 scenarios. These are simulations, with no live partner or medical claims. OpenAI Codex assisted with research, implementation, design, testing, documentation and demo capture. Impeccable and UI/UX Pro Max informed interface review. OpenAI ImageGen created the landing illustration.
 
 ## Before submission
 

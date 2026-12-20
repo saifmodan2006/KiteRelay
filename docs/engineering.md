@@ -44,9 +44,10 @@ Open [interactive local docs](http://127.0.0.1:8043/docs) for model schemas. The
 | GET /api/health | Table, storage mode, revision, report and slot counts from GetItem |
 | GET /api/state | Complete demonstration board, events and fresh recommendations |
 | POST /api/lab | river and garden capacities 0–5 and enabled array in order Asha, Dev, River, Garden. Returns two plans without writing |
+| POST /api/preview | Read a versioned board and try an id, v and c on a private copy. Returns the number of other assignments and waiting references without writing. |
 | POST /api/command | UUID key, action and fields below. Returns id and committed version |
 
-Reports take zone, bird, description up to 160 characters and image boolean for a built-in illustration. Other actions require id and version. Merge takes target. Assign takes v and c. Handover takes code. Resource takes available, supports and capacity. Separate, accept, reject, transit, requeue, unassign, cancel and discharge need no further fields. Invalid shapes return 422, conflicts or illegal transitions 409 and database service errors 503.
+Reports take zone, bird, description up to 160 characters and image boolean for a built-in illustration. Reconfirm takes a version and refreshes stale open demo resources without changing holds or closed resources. Other actions require id and version. Merge takes target. Assign takes v and c. Handover takes code. Resource takes available, supports and capacity. Separate, accept, reject, transit, requeue, unassign, cancel and discharge need no further fields. Invalid shapes return 422, conflicts or illegal transitions 409 and database service errors 503.
 
 ~~~json
 {"action":"report","key":"64c00c04-bea8-4662-bd04-54be9ea437f4","bird":"Small bird","zone":"River West","description":"Bird near the railing","image":false}

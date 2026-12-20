@@ -1,6 +1,6 @@
 # Verification and benchmark
 
-Verified locally on Windows, Intel Core i7-8665U, Python 3.12 and Node 24.21.0. [Hosted Ubuntu CI](https://github.com/saifmodan2006/KiteRelay/actions/runs/50603199815) passed for commit 88861d1. Local development used the pinned amazon/dynamodb-local image, a persistent volume and port 8042. CI used Compose. The demo API starts on 8043. Tests use isolated tables. An abruptly killed test server may leave a BrowserTest-prefixed local table.
+Verified locally on Windows, Intel Core i7-8665U, Python 3.12 and Node 24.21.0. [Hosted Ubuntu CI](https://github.com/saifmodan2006/KiteRelay/actions/runs/50606707970) passed for commit a2eda8f. Local development used the pinned amazon/dynamodb-local image, a persistent volume and port 8042. CI used Compose. The demo API starts on 8043. Tests use isolated tables. An abruptly killed test server may leave a BrowserTest-prefixed local table.
 
 ## Repeat the checks
 
@@ -17,12 +17,12 @@ npx playwright install chromium --only-shell
 npm test
 ~~~
 
-On a clean Linux machine add --with-deps to browser installation. Ports 8045 and 4181 must be free. Set SHOTS=1 when intentionally updating the six screenshots. Tests use a Chromium browser and CSS viewports. They do not emulate native phones, Safari or assistive devices.
+On a clean Linux machine add --with-deps to browser installation. Ports 8045 and 4181 must be free. Set SHOTS=1 when intentionally updating the eight screenshots. Tests use a Chromium browser and CSS viewports. They do not emulate native phones, Safari or assistive devices.
 
-- Seven pytest cases passed. Includes 100 small workloads compared to exhaustive enumeration of feasible option combinations, stale availability, simultaneous requests, command-key reuse, two competing last-slot bookings, rejected invalid transitions, atomic handover and Lambda HTTP API v2 invocation. Mangum produced event-loop deprecation warnings. No live cloud call was involved.
-- Four Playwright flows passed. The first exercises lab changes and keyboard focus, checks horizontal overflow on seven screens at 320×568, 360×800, 390×844, 412×915, 768×1024, 1366×768 and 1920×1080, and runs axe WCAG 2.0/2.1 A and AA tags at 390 and 1366 widths. No violations were returned in those scans. The second covers human duplicate review through discharge, including rejection, override, requeue and a wrong code. The third submits Gujarati offline and interrupts the Hindi POST after the server succeeds, asserts matching keys and counts one stored incident. The fourth reloads the cached shell while offline and confirms pending data survives.
+- Nine pytest cases passed. Includes 100 small workloads compared to exhaustive enumeration of feasible option combinations, an isolated route preview with no committed write, stale availability, simultaneous requests, command-key reuse, two competing last-slot bookings, rejected invalid transitions, atomic handover and Lambda HTTP API v2 invocation. Mangum produced event-loop deprecation warnings. No live cloud call was involved.
+- Five Playwright flows passed. The first exercises lab changes and keyboard focus, checks horizontal overflow on eight screens at 320×568, 360×800, 390×844, 412×915, 768×1024, 1366×768 and 1920×1080, and runs axe WCAG 2.0/2.1 A and AA tags at 390 and 1366 widths. No violations were returned in those scans. The second covers human duplicate review through discharge, including rejection, override, requeue and a wrong code. The third submits Gujarati offline and interrupts the Hindi POST after the server succeeds, asserts matching keys and counts one stored incident. The fourth reloads the cached shell while offline and confirms pending data survives. The fifth checks search, filters, observation shortcuts and reference copying.
 - TypeScript, Vite production build, Prettier, Ruff and cfn-lint passed. SAM CLI and a cloud deployment were not exercised. Local API checks used Boto3 and DynamoDB Local. The template's signed cloud path needs separate verification.
-- Lighthouse 13.9.1 mobile on the built Dispatch lab at http://127.0.0.1:4173/ measured 97 performance, 100 accessibility, 100 best practices, 0.8 s FCP/LCP, 200 ms total blocking time and zero CLS after reserving loading space. Earlier run showed 77 performance and CLS 0.46. One local measurement is not a performance guarantee. Compact [audit summary](lighthouse.json).
+- Lighthouse 13.9.1 mobile on the production homepage at http://127.0.0.1:4173/ measured 97 performance, 100 accessibility and 100 best practices. FCP 0.76 s, LCP 1.51 s, total blocking time 206 ms and CLS 0.00046. An earlier run during screen recording scored 77 for performance. The new mobile asset is 68 KB versus 344 KB on desktop. Recording load also differed between runs. Local scores vary by device and network. Compact [audit summary](lighthouse.json).
 
 ~~~bash
 npm exec vite -- preview --host 127.0.0.1

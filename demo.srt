@@ -1,74 +1,79 @@
 1
-00:00:00,353 --> 00:00:07,293
+00:00:00,408 --> 00:00:07,348
 During Uttarayan, kite strings can injure birds.
 KiteRelay simulates the decisions facing a rescue desk in Gujarat.
 
 2
-00:00:07,363 --> 00:00:14,303
+00:00:07,572 --> 00:00:14,512
 Garden is closer. Send the small bird there first,
 and the raptor loses its only compatible slot.
 
 3
-00:00:14,366 --> 00:00:21,306
+00:00:14,576 --> 00:00:21,516
 KiteRelay looks across the queue. River takes the small bird.
 Garden stays free for the raptor. Both get a route.
 
 4
-00:00:21,458 --> 00:00:27,398
+00:00:21,654 --> 00:00:27,594
 Add one slot at Garden and both strategies tie.
 This preview never books a real assignment.
 
 5
-00:00:27,689 --> 00:00:33,629
+00:00:27,856 --> 00:00:33,796
 A citizen reports a small bird without registering.
 Locations and identities are synthetic.
 
 6
-00:00:33,943 --> 00:00:38,883
+00:00:34,147 --> 00:00:39,087
 The server committed this report. We interrupted the reply.
 IndexedDB still holds the original request.
 
 7
-00:00:38,966 --> 00:00:44,906
+00:00:39,154 --> 00:00:45,094
 Retry reuses the request ID. DynamoDB returns the saved receipt.
 Only one new report exists.
 
 8
-00:00:45,117 --> 00:00:51,057
+00:00:45,310 --> 00:00:51,250
 A coordinator checks time, location, category and description.
 Only a human can merge related reports.
 
 9
-00:00:51,322 --> 00:00:57,262
+00:00:51,529 --> 00:00:57,469
 The planner maximizes feasible assignments first,
 then minimizes total simulated distance.
 
 10
-00:00:57,554 --> 00:01:03,494
+00:00:57,597 --> 00:01:04,537
+Previewing a closer route reveals the cost.
+The raptor would lose its slot. No hold is committed yet.
+
+11
+00:01:04,941 --> 00:01:10,881
 Asha is busy. River has a reserved slot.
 A stale coordinator cannot book either resource again.
 
-11
-00:01:03,677 --> 00:01:11,617
+12
+00:01:11,090 --> 00:01:19,030
 This is a live Boto3 read from DynamoDB Local.
 A transaction writes the versioned board and the command receipt together.
 
-12
-00:01:12,037 --> 00:01:17,977
+13
+00:01:19,555 --> 00:01:25,495
 After acceptance and transit, the centre enters a single-use code.
 Roles share a screen for this demonstration.
 
-13
-00:01:18,121 --> 00:01:24,061
+14
+00:01:25,663 --> 00:01:31,603
 Verification changes one hold to one occupied slot,
 releases Asha and records completion in the same write.
 
-14
-00:01:24,218 --> 00:01:32,158
+15
+00:01:31,747 --> 00:01:39,687
 Across 1,200 seeded scenarios, KiteRelay made 74 more assignments.
 It tied in 1,127 scenarios and needed more computation.
 
-15
-00:01:32,227 --> 00:01:38,167
+16
+00:01:39,759 --> 00:01:45,699
 These are synthetic results. Real deployment would require
 role security, field testing and verified resource data.

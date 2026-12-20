@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .planner import BUSY, WAIT, block, distance, free
+from .planner import BUSY, FRESH, WAIT, block, distance, free
 
 ZONES = {
     "Garden East": [6, 3],
@@ -32,6 +32,7 @@ class Command(BaseModel):
         "unassign",
         "resource",
         "discharge",
+        "reconfirm",
     ]
     version: int = -1
     id: str = ""
@@ -102,6 +103,13 @@ def change(s, m, now):
         b["status"] = "Under review" if b["related"] else "Reported"
         cases.append(b)
         detail = b["status"]
+    elif a == "reconfirm":
+        stale = [r for r in vs + cs if r["open"] and now - r["updated"] >= FRESH]
+        require(stale, "No stale demo resources")
+        for r in stale:
+            r["updated"] = now
+        i = "Roster"
+        detail = "Demo availability confirmed for " + ", ".join(r["id"] for r in stale)
     elif a in {"resource", "discharge"}:
         r = get(vs + cs, i)
         if a == "discharge":

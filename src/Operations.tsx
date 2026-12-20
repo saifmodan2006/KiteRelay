@@ -190,6 +190,25 @@ function MapView({
     </div>
   );
 }
+function Freshness({ s, act }: { s: Board; act: Act }) {
+  const stale = [...s.volunteers, ...s.centres].filter(
+    (x) => x.open && s.now - x.updated >= 3600,
+  );
+  if (!stale.length) return null;
+  return (
+    <section className="impact">
+      <b>Availability needs confirmation</b>
+      <p>
+        {stale.map((x) => x.name).join(", ")} · Last confirmed over an hour ago.
+        Confirm the displayed demo status to include these resources in planning
+        again. Existing reservations stay in place.
+      </p>
+      <button onClick={() => act("reconfirm", {})}>
+        Reconfirm demo availability
+      </button>
+    </section>
+  );
+}
 function Impact({ s, id, pick }: { s: Board; id: string; pick: Choice }) {
   const [outcome, show] = useState<{ remaining: number; waiting: string[] }>();
   const [failed, fail] = useState(false);
@@ -270,6 +289,7 @@ export function Operations({ s, act }: { s: Board; act: Act }) {
   return (
     <>
       <small>Coordinator workspace</small>
+      <Freshness s={s} act={act} />
       <div className="toolrow">
         <h1>Operations</h1>
         <input
@@ -623,6 +643,7 @@ export function Resources({ s, act }: { s: Board; act: Act }) {
     <>
       <small>Volunteer and centre desk</small>
       <h1>Resources</h1>
+      <Freshness s={s} act={act} />
       <p>
         Confirm availability every hour to keep a resource eligible. Requeue
         active cases before closing.

@@ -10,6 +10,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import illustration from "./uttarayan.webp";
+import mobile from "./uttarayan-mobile.webp";
 import { Bird } from "./Lab";
 import { api, type Row } from "./model";
 import data from "./results.json";
@@ -142,13 +143,16 @@ export function Home({ go }: { go: Go }) {
               Simulation only. Reports do not reach live rescuers.
             </div>
           </div>
-          <img
-            src={illustration}
-            fetchPriority="high"
-            width="1536"
-            height="1024"
-            alt="A black kite soars above Ahmedabad rooftops and paper kites at sunset"
-          />
+          <picture style={{ display: "contents" }}>
+            <source media="(max-width: 820px)" srcSet={mobile} />
+            <img
+              src={illustration}
+              fetchPriority="high"
+              width="1536"
+              height="1024"
+              alt="A black kite soars above Ahmedabad rooftops and paper kites at sunset"
+            />
+          </picture>
         </div>
       </section>
       <Decision go={go} />

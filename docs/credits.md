@@ -12,6 +12,6 @@ The [Winter brief](https://www.wemakedevs.org/aws/winter) and [tour rules](https
 | Infrastructure | AWS SAM template, cfn-lint and official DynamoDB Local Docker image. SAM CLI (Apache-2.0) is an optional packaging tool. Powertools (MIT-0) would add dependencies for a single handler with an existing atomic receipt design. DynamoDB Local is AWS-distributed software and is pulled separately subject to its terms. |
 | Quality | Playwright (Apache-2.0) with axe-core (MPL-2.0), Ruff and pytest (MIT). Vitest (MIT) omitted since UI behavior is exercised directly in Chromium. |
 | Offline | Dexie (Apache-2.0) wraps IndexedDB. A small same-origin service worker caches only built assets. |
-| Typography | Inter, Noto Sans Gujarati and Noto Sans Devanagari via Fontsource (SIL OFL). |
+| Typography | Fraunces, Inter, Noto Sans Gujarati and Noto Sans Devanagari via Fontsource (SIL OFL). |
 
-See [bundled frontend notices](../public/notices.txt) for license texts. The folded kite, bird glyphs, routing diagram and workflow were designed for this simulation. OpenAI Codex assisted throughout, including code generation and debugging, with Impeccable for interface review. No online AI service is used in the application.
+See [bundled frontend notices](../public/notices.txt) for license texts. The homepage linocut-style illustration was generated for KiteRelay with OpenAI ImageGen. The folded kite, bird glyphs, routing diagram and workflow were designed for this simulation. OpenAI Codex assisted throughout, including code generation and debugging, with Impeccable for interface review. No online AI service is used in the application.

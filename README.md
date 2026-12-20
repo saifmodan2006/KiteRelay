@@ -4,6 +4,10 @@
 
 A simulated bird rescue desk for Uttarayan in Ahmedabad. Built by Saif Modan, Full Stack AI Engineer, Ahmedabad, Gujarat, for [AWS × WeMakeDevs Winter Hacks 2026](https://www.wemakedevs.org/aws/winter).
 
+![A black kite above Ahmedabad and the interactive dispatch comparison](docs/home.png)
+
+Start on **Home** to explore the demo. Try the nearest-first switch, follow a sample report with KR-101, or open the full lab to change availability.
+
 ![Nearest-first leaves the raptor waiting. KiteRelay routes the small bird to River and the raptor to Garden.](docs/lab.png)
 
 A small bird can go to either centre. Only Garden accepts the raptor. Sending the small bird to the nearest centre uses the only specialist slot. KiteRelay compares the entire queue before anyone commits a reservation. Increase Garden’s capacity in **Dispatch lab** and watch both strategies tie.
@@ -36,8 +40,8 @@ DynamoDB Local listens on 127.0.0.1:8042. A named volume persists the board. Sto
 
 1. Compare both plans. Disable Dev or close Garden. The preview never mutates the operational board.
 2. In **Report a bird**, choose a language, use Garden East and submit “Caught in string” near the start of a fresh session. Save the reference. **Track** shows the timeline.
-3. In **Operations → Review**, compare reports. Merge the new one into KR-101 or keep both. In Active, select KR-101 and compare routes. Confirm the V1 / River recommendation.
-4. **Resources** shows a busy volunteer and one held slot. Confirm each resource again if untouched for an hour. Return to Operations and accept, start transit and verify the displayed demo code. A rejected offer returns to the queue. A completed transfer occupies a slot until discharge.
+3. In **Operations → Review**, compare reports. Merge the new one into KR-101 or keep both. In Active, select KR-101 and compare routes. Preview V1 / Garden to see which case would lose a slot. Confirm the V1 / River recommendation.
+4. **Resources** shows a busy volunteer and one held slot. Use **Reconfirm demo availability** if the roster was untouched for an hour, or update resources individually. Return to Operations and accept, start transit and verify the displayed demo code. A rejected offer returns to the queue. A completed transfer occupies a slot until discharge.
 5. Inspect **Activity** and **Evidence**. Refresh storage to read the committed revision from DynamoDB.
 
 ![Operations desk with case queue, selected route and coordinator actions](docs/operations.png)
@@ -63,4 +67,4 @@ Rounded. See [full measurements](src/results.json), [methodology and verificatio
 - [Walkthrough, submission copy and interview guide](docs/demo.md)
 - [Dependency decisions and acknowledgements](docs/credits.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-OpenAI Codex assisted with research, design, code, testing, documentation and browser recording. Impeccable guided interface review. Dispatch decisions use deterministic code. Cloud deployment and event submission are separate steps.
+OpenAI Codex assisted with research, design, code, testing, documentation and browser recording. Impeccable and UI/UX Pro Max informed the redesign. OpenAI ImageGen created the landing illustration. Dispatch decisions use deterministic code. Cloud deployment and event submission are separate steps.

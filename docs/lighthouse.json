@@ -1,7 +1,7 @@
 {
   "version": "13.9.1",
   "url": "http://127.0.0.1:4173/",
-  "time": "2026-12-20T08:42:21.861Z",
+  "time": "2026-12-20T09:20:15.258Z",
   "mode": "mobile",
   "scores": {
     "performance": 0.97,
@@ -9,10 +9,10 @@
     "best-practices": 1
   },
   "metrics": {
-    "first-contentful-paint": 760.3304,
-    "largest-contentful-paint": 760.3304,
-    "total-blocking-time": 200.33479999999986,
-    "cumulative-layout-shift": 0,
-    "speed-index": 760.3304
+    "first-contentful-paint": 760.3688999999999,
+    "largest-contentful-paint": 1510.3689,
+    "total-blocking-time": 205.81555000000003,
+    "cumulative-layout-shift": 0.0004598373390900784,
+    "speed-index": 923.3020615218614
   }
 }
