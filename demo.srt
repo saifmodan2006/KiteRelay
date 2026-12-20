@@ -1,0 +1,74 @@
+1
+00:00:00,353 --> 00:00:07,293
+During Uttarayan, kite strings can injure birds.
+KiteRelay simulates the decisions facing a rescue desk in Gujarat.
+
+2
+00:00:07,363 --> 00:00:14,303
+Garden is closer. Send the small bird there first,
+and the raptor loses its only compatible slot.
+
+3
+00:00:14,366 --> 00:00:21,306
+KiteRelay looks across the queue. River takes the small bird.
+Garden stays free for the raptor. Both get a route.
+
+4
+00:00:21,458 --> 00:00:27,398
+Add one slot at Garden and both strategies tie.
+This preview never books a real assignment.
+
+5
+00:00:27,689 --> 00:00:33,629
+A citizen reports a small bird without registering.
+Locations and identities are synthetic.
+
+6
+00:00:33,943 --> 00:00:38,883
+The server committed this report. We interrupted the reply.
+IndexedDB still holds the original request.
+
+7
+00:00:38,966 --> 00:00:44,906
+Retry reuses the request ID. DynamoDB returns the saved receipt.
+Only one new report exists.
+
+8
+00:00:45,117 --> 00:00:51,057
+A coordinator checks time, location, category and description.
+Only a human can merge related reports.
+
+9
+00:00:51,322 --> 00:00:57,262
+The planner maximizes feasible assignments first,
+then minimizes total simulated distance.
+
+10
+00:00:57,554 --> 00:01:03,494
+Asha is busy. River has a reserved slot.
+A stale coordinator cannot book either resource again.
+
+11
+00:01:03,677 --> 00:01:11,617
+This is a live Boto3 read from DynamoDB Local.
+A transaction writes the versioned board and the command receipt together.
+
+12
+00:01:12,037 --> 00:01:17,977
+After acceptance and transit, the centre enters a single-use code.
+Roles share a screen for this demonstration.
+
+13
+00:01:18,121 --> 00:01:24,061
+Verification changes one hold to one occupied slot,
+releases Asha and records completion in the same write.
+
+14
+00:01:24,218 --> 00:01:32,158
+Across 1,200 seeded scenarios, KiteRelay made 74 more assignments.
+It tied in 1,127 scenarios and needed more computation.
+
+15
+00:01:32,227 --> 00:01:38,167
+These are synthetic results. Real deployment would require
+role security, field testing and verified resource data.
