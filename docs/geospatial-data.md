@@ -1,4 +1,8 @@
-# Ahmedabad data
+# Map data
+
+The dispatcher world overview uses [Natural Earth land polygons](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson) at 1:110 million, [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The local world.svg uses an equirectangular projection with longitude + 180 and 90 minus latitude, rounded to two decimals. No device coordinates are sent to a map tile service.
+
+## Ahmedabad data
 
 Road, river, water, park, bridge and place data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived databases public/ahmedabad.geojson and src/geo/places.json are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the repository MIT code. Preserve visible credit, links and share-alike obligations. No tiles were scraped.
 

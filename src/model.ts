@@ -25,6 +25,7 @@ export type Report = {
 };
 export type Resource = {
   geo: Point;
+  outsideArea?: boolean;
   locationUpdatedAt?: number;
   expires?: number;
   accuracy?: number;

@@ -94,9 +94,13 @@ def certificates(directory, address):
     return ca, cert, key
 
 
-def gateway(interface, port=8443, backend=8043):
+def gateway(interface, port=8443, backend=8043, *, relay_host=None):
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
-    host = f"{interface.ip}:{port}"
+    if relay_host and (
+        not interface.ip.is_loopback or interface.network.prefixlen != 32
+    ):
+        raise ValueError("Relay requires a dedicated loopback listener")
+    host = relay_host or f"{interface.ip}:{port}"
 
     @app.middleware("http")
     async def guard(req: Request, call_next):
@@ -104,7 +108,8 @@ def gateway(interface, port=8443, backend=8043):
             not req.client
             or ipaddress.ip_address(req.client.host) not in interface.network
             or req.headers.get("host") != host
-            or req.url.scheme != "https"
+            or (req.headers.get("x-forwarded-proto") if relay_host else req.url.scheme)
+            != "https"
             or req.headers.get(
                 "origin", "" if req.method == "POST" else "https://" + host
             )
@@ -127,9 +132,12 @@ def gateway(interface, port=8443, backend=8043):
     async def home():
         html = (dist / "index.html").read_text("utf8")
         return Response(
-            html.replace('<html lang="en">', '<html lang="en" data-field>').replace(
-                '<link rel="manifest" href="/manifest.webmanifest" />', ""
-            ),
+            html.replace(
+                '<html lang="en">',
+                '<html lang="en" data-field data-relay>'
+                if relay_host
+                else '<html lang="en" data-field>',
+            ).replace('<link rel="manifest" href="/manifest.webmanifest" />', ""),
             media_type="text/html",
         )
 

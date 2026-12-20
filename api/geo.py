@@ -147,7 +147,10 @@ def routing(s, mode, speed):
         (x["id"], y["id"]): (tuple(point(x)), tuple(point(y)))
         for b in s["cases"]
         if b["status"] not in ("Completed", "Duplicate", "Cancelled")
-        for x, y in ([(v, b) for v in s["volunteers"]] + [(b, c) for c in s["centres"]])
+        for x, y in (
+            [(v, b) for v in s["volunteers"] if not v.get("outsideArea")]
+            + [(b, c) for c in s["centres"]]
+        )
     }
 
     def calc(pair):

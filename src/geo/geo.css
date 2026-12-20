@@ -843,3 +843,37 @@
 .phonePortal .fieldDesk section:last-child button {
   width: 100%;
 }
+
+.worldFix {
+  background: var(--panel);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.worldFix header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.worldPlot {
+  position: relative;
+  aspect-ratio: 2;
+  background: url(/world.svg) center/contain no-repeat;
+  margin: 16px 0;
+}
+.worldPlot span {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: #103997;
+  border: 3px solid white;
+  box-shadow: 0 0 0 6px #20499d44;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.relayNotice {
+  padding: 12px;
+  border-inline-start: 3px solid var(--accent);
+}

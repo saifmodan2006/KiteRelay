@@ -138,7 +138,18 @@ test("Android volunteer HTTPS, live GPS movement, isolation and stop", async ({
     await expect
       .poll(() => updates, { timeout: 9000 })
       .toBeGreaterThan(initialUpdates);
+    await phone.waitForTimeout(5100);
+    await phone.context().setGeolocation({
+      latitude: 19.076115,
+      longitude: 72.877656,
+      accuracy: 18,
+    });
+    await expect(page.locator(".worldFix")).toContainText("19.076, 72.878", {
+      timeout: 12000,
+    });
+    await expect(page.locator(".detailbox")).toContainText("Outside Ahmedabad");
     await phone.getByText("Stop sharing").click();
+    await expect(page.locator(".worldFix")).toHaveCount(0, { timeout: 12000 });
     await expect(page.locator(".gpsBadge")).toHaveCount(0, { timeout: 12000 });
     await phone.getByText("Sign out").click();
     await expect(phone.getByText("Volunteer sign in")).toBeVisible();

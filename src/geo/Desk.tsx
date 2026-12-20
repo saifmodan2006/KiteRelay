@@ -419,24 +419,56 @@ export function RescueMap({
           />
         )}
       </div>
-      <GeoMap
-        key={String(light)}
-        light={light}
-        privateMap
-        pins={markers}
-        lines={routes([path, ...other])}
-        cells={after}
-        heat={heat ? summary.unique.map((x) => x.geo) : []}
-        intensity={power}
-        selected={resource || current?.id}
-        focus={r?.geo || current?.geo}
-        select={(id) => {
-          if (list.some((x) => x.id === id)) {
-            select(id);
-            inspect("");
-          } else if (id !== "moving") inspect(id);
-        }}
-      />
+      {r?.outsideArea ? (
+        <section className="worldFix">
+          <header>
+            <strong>{r.name} · GPS</strong>
+            <button onClick={() => inspect("")}>
+              {t("Back to Ahmedabad", "અમદાવાદ પર પાછા જાઓ", "अहमदाबाद पर लौटें")}
+            </button>
+          </header>
+          <div
+            className="worldPlot"
+            role="img"
+            aria-label={r.name + " · " + r.geo[1] + ", " + r.geo[0]}
+          >
+            <span
+              style={{
+                left: ((180 + r.geo[0]) / 360) * 100 + "%",
+                top: ((90 - r.geo[1]) / 180) * 100 + "%",
+              }}
+            />
+          </div>
+          <p>
+            {t(
+              "Outside service area · tracking only",
+              "સેવા વિસ્તાર બહાર · માત્ર સ્થાન",
+              "सेवा क्षेत्र के बाहर · केवल स्थान",
+            )}{" "}
+            · {r.geo[1].toFixed(3)}, {r.geo[0].toFixed(3)}
+          </p>
+          <small>Natural Earth · 1:110m</small>
+        </section>
+      ) : (
+        <GeoMap
+          key={String(light)}
+          light={light}
+          privateMap
+          pins={markers}
+          lines={routes([path, ...other])}
+          cells={after}
+          heat={heat ? summary.unique.map((x) => x.geo) : []}
+          intensity={power}
+          selected={resource || current?.id}
+          focus={r?.geo || current?.geo}
+          select={(id) => {
+            if (list.some((x) => x.id === id)) {
+              select(id);
+              inspect("");
+            } else if (id !== "moving") inspect(id);
+          }}
+        />
+      )}
       <div className="quick locator">
         {[...s.volunteers, ...s.centres].map((x) => (
           <button
@@ -466,20 +498,25 @@ export function RescueMap({
             ×
           </button>
           <b>
-            {tx(r.name)} · {loc(r.geo)}
+            {tx(r.name)} ·{" "}
+            {r.outsideArea
+              ? t("Outside Ahmedabad", "અમદાવાદ બહાર", "अहमदाबाद से बाहर")
+              : loc(r.geo)}
           </b>
           <div>
             {tx(r.supports.join(" / "))} ·{" "}
             {tx(
-              r.open
-                ? s.now - r.updated >= 3600
-                  ? "Stale"
-                  : r.task || "Open"
-                : "Offline",
+              r.outsideArea
+                ? "outside service area"
+                : r.open
+                  ? s.now - r.updated >= 3600
+                    ? "Stale"
+                    : r.task || "Open"
+                  : "Offline",
             )}{" "}
             · {fmt(r.updated * 1000)} IST
           </div>
-          {current && (
+          {current && !r.outsideArea && (
             <div>
               {km(r.geo, current.geo).toFixed(2)}
               {tx(" km · ~ ")}

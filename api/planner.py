@@ -16,6 +16,8 @@ def free(c):
 
 
 def block(r, b, now):
+    if r.get("outsideArea"):
+        return "outside service area"
     if "locationUpdatedAt" in r and now - r["locationUpdatedAt"] >= FRESH:
         return "location stale"
     if not r["open"]:

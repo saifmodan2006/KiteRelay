@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, createContext } from "react";
 import { lazy, Suspense } from "react";
 const FieldMap = lazy(() => import("./Map"));
 import { api, stamp, type Point } from "../model";
-import { inside } from "./core";
+
 import { useWords } from "./locale";
 import { MapPin, LockKeyhole } from "lucide-react";
 type Session = {
@@ -144,17 +144,23 @@ export function Gate({
           : t("Team sign in", "ટીમ પ્રવેશ", "टीम लॉगिन")}
       </h2>
       <p>
-        {fieldOnly
+        {document.documentElement.hasAttribute("data-relay")
           ? t(
-              "Use your volunteer account. Location sharing is optional.",
-              "સ્વયંસેવક ખાતું વાપરો. સ્થાન શેર કરવું વૈકલ્પિક છે.",
-              "स्वयंसेवक खाते का उपयोग करें। स्थान साझा करना वैकल्पिक है।",
+              "Cloudflare relays your sign-in and optional location updates to the dispatcher. Only sign in using a link from your team.",
+              "Cloudflare તમારું લૉગિન અને વૈકલ્પિક સ્થાન સંયોજક સુધી પહોંચાડે છે. તમારી ટીમની લિંકથી જ પ્રવેશ કરો.",
+              "Cloudflare लॉगिन और वैकल्पिक स्थान अपडेट डिस्पैचर तक पहुँचाता है। केवल अपनी टीम के लिंक से लॉगिन करें।",
             )
-          : t(
-              "Use your local volunteer, dispatcher or administrator account.",
-              "સ્વયંસેવક, સંયોજક કે સંચાલકનું સ્થાનિક ખાતું વાપરો.",
-              "स्वयंसेवक, समन्वयक या प्रशासक के स्थानीय खाते का उपयोग करें।",
-            )}
+          : fieldOnly
+            ? t(
+                "Use your volunteer account. Location sharing is optional.",
+                "સ્વયંસેવક ખાતું વાપરો. સ્થાન શેર કરવું વૈકલ્પિક છે.",
+                "स्वयंसेवक खाते का उपयोग करें। स्थान साझा करना वैकल्पिक है।",
+              )
+            : t(
+                "Use your local volunteer, dispatcher or administrator account.",
+                "સ્વયંસેવક, સંયોજક કે સંચાલકનું સ્થાનિક ખાતું વાપરો.",
+                "स्वयंसेवक, समन्वयक या प्रशासक के स्थानीय खाते का उपयोग करें।",
+              )}
       </p>
       <label>
         {t("Username", "વપરાશકર્તા નામ", "उपयोगकर्ता नाम")}
@@ -343,16 +349,6 @@ export function FieldDesk() {
           return;
         }
         tell("");
-        if (!inside([longitude, latitude])) {
-          stop(
-            t(
-              "Outside Ahmedabad. Sharing stopped.",
-              "અમદાવાદની બહાર. સ્થાન આપવાનું બંધ.",
-              "अहमदाबाद से बाहर। साझा करना बंद।",
-            ),
-          );
-          return;
-        }
         sent = Date.now();
         sending = true;
         try {
@@ -514,11 +510,20 @@ export function FieldDesk() {
         <h2>{t("Device location", "ઉપકરણનું સ્થાન", "डिवाइस का स्थान")}</h2>
         <p>
           {t(
-            "Only local dispatchers and administrators can see your approximate position (about 100 m). Each fix replaces the last and expires within two minutes. No location history. Leaving this view stops sharing.",
-            "માત્ર સ્થાનિક સંયોજક અને સંચાલક અંદાજિત સ્થાન (લગભગ ૧૦૦ મીટર) જોઈ શકે છે. નવું સ્થાન જૂનાને બદલે છે અને બે મિનિટમાં ભૂંસાઈ જાય છે. ઇતિહાસ રહેતો નથી. અહીંથી નીકળતાં શેરિંગ બંધ થશે.",
-            "केवल स्थानीय समन्वयक और प्रशासक अनुमानित स्थान (लगभग 100 मीटर) देख सकते हैं। नया स्थान पुराने को बदलता है और दो मिनट में मिटता है। इतिहास नहीं रखा जाता। यह पृष्ठ छोड़ने पर साझा करना बंद होगा।",
+            "Dispatchers and administrators can see your approximate position (about 100 m). Each fix replaces the last and expires within two minutes. No location history. Leaving this view stops sharing.",
+            "સંયોજક અને સંચાલક અંદાજિત સ્થાન (લગભગ ૧૦૦ મીટર) જોઈ શકે છે. નવું સ્થાન જૂનાને બદલે છે અને બે મિનિટમાં ભૂંસાઈ જાય છે. ઇતિહાસ રહેતો નથી. અહીંથી નીકળતાં શેરિંગ બંધ થશે.",
+            "समन्वयक और प्रशासक अनुमानित स्थान (लगभग 100 मीटर) देख सकते हैं। नया स्थान पुराने को बदलता है और दो मिनट में मिटता है। इतिहास नहीं रखा जाता। यह पृष्ठ छोड़ने पर साझा करना बंद होगा।",
           )}
         </p>
+        {document.documentElement.hasAttribute("data-relay") && (
+          <p className="relayNotice">
+            {t(
+              "This internet link uses Cloudflare to relay sign-in and location data to the dispatch laptop. Your mobile data plan applies.",
+              "આ ઇન્ટરનેટ લિંક Cloudflare દ્વારા લૉગિન અને સ્થાનની માહિતી સંયોજકના લેપટોપ પર મોકલે છે. મોબાઇલ ડેટાનો ખર્ચ થઈ શકે છે.",
+              "इस इंटरनेट लिंक से लॉगिन और स्थान की जानकारी Cloudflare के ज़रिए डिस्पैचर के लैपटॉप तक जाती है। मोबाइल डेटा शुल्क लग सकता है।",
+            )}
+          </p>
+        )}
         <p>
           {t("Permission", "પરવાનગી", "अनुमति")} ·{" "}
           {status === "granted"
@@ -531,9 +536,9 @@ export function FieldDesk() {
           <>
             <p>
               {t(
-                "Keep this page open and your screen awake. Ahmedabad only.",
-                "આ પાનું ખુલ્લું અને સ્ક્રીન ચાલુ રાખો. માત્ર અમદાવાદ.",
-                "पेज खुला और स्क्रीन चालू रखें। केवल अहमदाबाद।",
+                "Keep this page open and your screen awake. Outside Ahmedabad, only tracking is available.",
+                "આ પાનું ખુલ્લું અને સ્ક્રીન ચાલુ રાખો. અમદાવાદ બહાર ફક્ત સ્થાન જોઈ શકાય છે.",
+                "पेज खुला और स्क्रीन चालू रखें। अहमदाबाद के बाहर केवल स्थान देखा जा सकता है।",
               )}
             </p>
             <strong className="sharing" role="status">

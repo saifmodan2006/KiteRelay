@@ -250,12 +250,16 @@ def position(data: Fix, request: Request):
         if item.get("consent") != data.consent:
             raise HTTPException(403, "Location sharing is off")
         now = time.time()
-        if not valid(data.geo) or not -5 <= now - data.timestamp < ttl:
+        lon, lat = data.geo
+        if not (
+            -180 <= lon <= 180 and -90 <= lat <= 90 and -5 <= now - data.timestamp < ttl
+        ):
             raise HTTPException(422, "Invalid location")
         if item.get("fix") and now - item["last"] < 4:
             raise HTTPException(429, "Too frequent")
         item["fix"] = dict(
             geo=[round(x, 3) for x in data.geo],
+            outsideArea=not valid(data.geo),
             accuracy=round(data.accuracy),
             locationUpdatedAt=int(data.timestamp),
             expires=min(now, data.timestamp) + ttl,
@@ -288,6 +292,11 @@ def locations():
         return revision, {
             x["volunteer"]: x["fix"] for x in sessions.values() if "fix" in x
         }
+
+
+def check_assignment(volunteer):
+    if locations()[1].get(volunteer, {}).get("outsideArea"):
+        raise ValueError("Volunteer outside service area")
 
 
 if __name__ == "__main__":

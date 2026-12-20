@@ -93,6 +93,10 @@ def execute(m):
             raise ValueError("Board changed. Review the refreshed plan.")
         try:
             first = len(s["events"])
+            if m.action == "assign":
+                from .accounts import check_assignment
+
+                check_assignment(m.v)
             result = change(s, m, int(time.time()))
             s["schema"] = 2
             for index, event in enumerate(s["events"][first:]):

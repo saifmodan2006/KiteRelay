@@ -68,7 +68,7 @@ def test_private_consent_and_retention():
     assert a.post("/api/position", json=payload).status_code == 403
     payload["consent"] = a.post("/api/consent").json()["consent"]
     assert a.post("/api/position", json={**payload, "accuracy": 400}).status_code == 422
-    assert a.post("/api/position", json={**payload, "geo": [23, 72]}).status_code == 422
+    assert a.post("/api/position", json={**payload, "geo": [23, 91]}).status_code == 422
     assert a.post("/api/position", json=payload).status_code == 200
     assert a.post("/api/position", json=payload).status_code == 429
     assert client.get("/api/state").json()["volunteers"][0]["geo"] == [72.558, 23.038]
@@ -108,3 +108,96 @@ def test_road_service_with_local_fixture(monkeypatch):
 
         _, legs = routing(store.read(), "road", 24)
         assert legs and all(x["method"] == "Estimate" for x in legs.values())
+
+
+def test_worldwide_tracking_is_separate_from_rescue_routing(monkeypatch):
+    from api import geo
+
+    a = sign("asha")
+    before = store.read()
+    token = a.post("/api/consent").json()["consent"]
+    fix = dict(
+        consent=token, geo=[-73.98567, 40.74844], accuracy=14, timestamp=time.time()
+    )
+    for bad in ([-181, 42], [23, -91], [181, 42]):
+        assert a.post("/api/position", json={**fix, "geo": bad}).status_code == 422
+    assert a.post("/api/position", json=fix).status_code == 200
+
+    def check(url, a, b):
+        assert geo.valid(a) and geo.valid(b)
+        raise ValueError("estimates")
+
+    monkeypatch.setattr(geo, "road", check)
+    monkeypatch.setattr(geo, "uncached_road", check)
+    monkeypatch.setenv("OSRM_URL", "http://127.0.0.1:5000")
+    data = client.get("/api/state?mode=road").json()
+    v = data["volunteers"][0]
+    assert v["outsideArea"] and v["geo"] == [-73.986, 40.748]
+    assert all(not k.startswith("V1/") for k in data["legs"])
+    assert all(row["blocked"]["V1"] == "outside service area" for row in data["plan"])
+    cmd = dict(id="KR-101", v="V1", c="River", version=before["version"])
+    assert client.post("/api/preview", json=cmd).status_code == 409
+    assert (
+        client.post(
+            "/api/command", json=dict(**cmd, key=str(uuid4()), action="assign")
+        ).status_code
+        == 409
+    )
+    assert store.read() == before
+    assert "-73.986" not in client.get("/api/replay").text
+    a.post("/api/stop", json={"consent": token})
+    assert "outsideArea" not in client.get("/api/state").json()["volunteers"][0]
+
+
+def test_relay_end_to_end_without_external_access(monkeypatch, tmp_path):
+    import ipaddress
+
+    import httpx
+
+    from tools import mobile, remote
+
+    origin = "https://demo-kite-relay-test.trycloudflare.com"
+    host = remote.link.search("INF | " + origin + " |")[1]
+    monkeypatch.setattr(mobile, "dist", tmp_path)
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text('<html lang="en">')
+    relay = mobile.gateway(ipaddress.ip_interface("127.0.0.1/32"), relay_host=host)
+    phone = TestClient(relay, base_url=origin, client=("127.0.0.1", 1234))
+    actual = httpx.AsyncClient
+
+    def local_client(**kwargs):
+        return actual(
+            transport=httpx.ASGITransport(app=app, client=("127.0.0.1", 12345)),
+            **kwargs,
+        )
+
+    monkeypatch.setattr(mobile.httpx, "AsyncClient", local_client)
+    assert phone.get("/").status_code == 403
+    phone.headers.update({"X-Forwarded-Proto": "https", "Origin": origin})
+    assert "data-relay" in phone.get("/").text
+    assert phone.get("/", headers={"Host": "other.test"}).status_code == 403
+    assert phone.post("/api/login", json={"name": "admin"}).status_code == 403
+    assert (
+        phone.post(
+            "/api/login", json={"name": "asha", "password": "temporary-test"}
+        ).status_code
+        == 200
+    )
+    assert phone.get("/api/state").status_code == 403
+    assert phone.get("/api/field").status_code == 200
+    token = phone.post("/api/consent", json={}).json()["consent"]
+    assert (
+        phone.post(
+            "/api/position",
+            json=dict(
+                consent=token,
+                geo=[151.2093, -33.8688],
+                accuracy=19,
+                timestamp=time.time(),
+            ),
+        ).status_code
+        == 200
+    )
+    assert client.get("/api/state").json()["volunteers"][0]["geo"] == [151.209, -33.869]
+    assert phone.post("/api/logout", json={}).status_code == 200
+    assert not accounts.locations()[1]

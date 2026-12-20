@@ -288,6 +288,7 @@ def preview(
         raise HTTPException(409, "Board changed. Refresh the plan.")
     now = int(time.time())
     try:
+        accounts.check_assignment(m.v)
         change(snapshot, Command(key=uuid4(), action="assign", **m.model_dump()), now)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc

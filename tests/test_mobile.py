@@ -52,3 +52,77 @@ def test_local_certificate(tmp_path):
     previous = cert.read_bytes()
     mobile.certificates(tmp_path, address)
     assert cert.read_bytes() == previous
+
+
+def test_remote_launcher_with_local_connector(monkeypatch, tmp_path):
+    import threading
+    import time
+
+    import httpx
+
+    from tools import remote
+
+    monkeypatch.setattr(mobile, "dist", tmp_path)
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text('<html lang="en">')
+    host = "local-connector-test.trycloudflare.com"
+    stopped = threading.Event()
+    started = threading.Event()
+
+    class Connector:
+        def __init__(self, args, **kwargs):
+            self.stdout = self.output()
+            url = args[-1]
+            assert url.startswith("http://127.0.0.1:")
+            self.url = url
+
+        def output(self):
+            yield f"INF | https://{host} |"
+            stopped.wait(10)
+
+        def poll(self):
+            return 0 if stopped.is_set() else None
+
+        def terminate(self):
+            stopped.set()
+
+        def wait(self, timeout):
+            stopped.wait(timeout)
+
+    instance = []
+
+    def create(*args, **kwargs):
+        obj = Connector(*args, **kwargs)
+        instance.append(obj)
+        started.set()
+        return obj
+
+    monkeypatch.setattr(remote, "verify", lambda: None)
+    monkeypatch.setattr(remote.subprocess, "Popen", create)
+    thread = threading.Thread(target=remote.launch, daemon=True)
+    thread.start()
+    try:
+        assert started.wait(5)
+        with httpx.Client(
+            trust_env=False,
+            headers={"Host": host, "X-Forwarded-Proto": "https"},
+            timeout=2,
+        ) as client:
+            for _ in range(40):
+                try:
+                    result = client.get(instance[0].url)
+                    break
+                except httpx.ConnectError:
+                    time.sleep(0.1)
+            assert "data-relay" in result.text
+            assert client.get(instance[0].url + "/api/state").status_code == 403
+            assert (
+                client.get(
+                    instance[0].url, headers={"X-Forwarded-Proto": "http"}
+                ).status_code
+                == 403
+            )
+    finally:
+        stopped.set()
+        thread.join(6)
+    assert not thread.is_alive()
