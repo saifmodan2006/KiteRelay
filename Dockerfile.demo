@@ -1,0 +1,11 @@
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS bundle
+COPY .catalyst-build/kiterelay-demo.zip /tmp/kiterelay-demo.zip
+RUN python -m zipfile -e /tmp/kiterelay-demo.zip /app
+
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+WORKDIR /app
+COPY --from=bundle /app /app
+ENV PORT=8080 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+USER 10001:10001
+EXPOSE 8080
+CMD ["python", "-m", "api.catalyst_demo"]

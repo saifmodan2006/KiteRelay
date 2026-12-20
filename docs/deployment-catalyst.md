@@ -14,6 +14,17 @@ npx playwright test -c catalyst.config.ts
 
 The build produces `.catalyst-build/kiterelay-demo.zip` with Linux x86-64 wheels and a Git version marker. The preview test activates FastAPI and serves the local build. To run the AppSail startup entry point locally, set `X_ZOHO_CATALYST_LISTEN_PORT=8046` and run `python -m api.catalyst_demo`. The application listens on all interfaces in this mode. Use `python -m uvicorn api.catalyst_demo:app --host 127.0.0.1 --port 8046` for a loopback-only preview.
 
+## Docker image
+
+Build the ZIP first. Then build and test the container on Linux AMD64:
+
+```sh
+docker build --platform linux/amd64 -f Dockerfile.demo -t kiterelay-demo .
+docker run --rm -p 127.0.0.1:8080:8080 kiterelay-demo
+```
+
+The image runs as a non-root user and contains the same stateless simulation as the ZIP. Its build context includes only the prepared archive. The server uses `X_ZOHO_CATALYST_LISTEN_PORT` when present and otherwise uses `PORT`, which defaults to `8080` in the container. Check `/api/health` to verify the embedded commit and readiness. A registry can distribute the image. Running it on AppSail or another provider requires separately verified hosting terms.
+
 ## Account gate and deployment
 
 The inspected India organization reports Pay As You Go and existing usage beyond its displayed monthly free deduction. Deploy only after the target project is shown to qualify for card-free student usage including production AppSail, with a verified remaining balance, expiry and suspension at the cap. See [costs](costs.md).
