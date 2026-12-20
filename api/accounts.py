@@ -94,6 +94,8 @@ def expire():
     global revision
     now = time.time()
     for sid, item in list(sessions.items()):
+        if item.get("shareUntil", float("inf")) <= now:
+            clear(item)
         if item.get("fix") and (item["fix"]["expires"] <= now or item["until"] <= now):
             item.pop("fix")
             revision += 1
@@ -204,8 +206,13 @@ def field(request: Request):
     )
 
 
+class Sharing(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    background: bool = False
+
+
 @router.post("/consent")
-def begin(request: Request):
+def begin(request: Request, grant: Sharing | None = None):
     with lock:
         item = require(request, "volunteer")
         if any(
@@ -221,12 +228,16 @@ def begin(request: Request):
                 clear(x)
         item["consent"] = secrets.token_urlsafe(20)
         item["last"] = time.time()
-        return dict(consent=item["consent"], ttl=ttl)
+        background = bool(grant and grant.background)
+        if background:
+            item["shareUntil"] = min(item["until"], item["last"] + 3600)
+        return dict(consent=item["consent"], ttl=ttl, background=background)
 
 
 def clear(item):
     global revision
     item.pop("consent", None)
+    item.pop("shareUntil", None)
     if item.pop("fix", None):
         revision += 1
 
@@ -262,7 +273,9 @@ def position(data: Fix, request: Request):
             outsideArea=not valid(data.geo),
             accuracy=round(data.accuracy),
             locationUpdatedAt=int(data.timestamp),
-            expires=min(now, data.timestamp) + ttl,
+            expires=min(
+                min(now, data.timestamp) + ttl, item.get("shareUntil", item["until"])
+            ),
         )
         item["last"] = now
         revision += 1

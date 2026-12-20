@@ -1,0 +1,22 @@
+<resources>
+    <string name="title">Volunteer shift</string>
+    <string name="origin">Team HTTPS link</string>
+    <string name="name">Volunteer username</string>
+    <string name="pw">Password</string>
+    <string name="info">Use only a link from your team. Internet links relay sign-in and location through Cloudflare. Mobile data and battery usage apply.</string>
+    <string name="how">Dispatchers and admins can see your latest location rounded to about 100 m, even when the screen is locked or you switch apps. Each update expires within two minutes. No route history. Stop here or in the notification.</string>
+    <string name="consent">I agree to share in the background for up to one hour.</string>
+    <string name="start">Start sharing</string>
+    <string name="stop">Stop sharing</string>
+    <string name="off">Sharing off</string>
+    <string name="connecting">Signing in…</string>
+    <string name="waiting">Sharing on · Waiting for accurate GPS</string>
+    <string name="live">Location sharing on</string>
+    <string name="until">Ends by %1$s</string>
+    <string name="sent">Last update at %1$s</string>
+    <string name="settings">Enable precise location, GPS and notifications, then opt in again.</string>
+    <string name="invalid">Check your team HTTPS link, username and password.</string>
+    <string name="failed">Sharing stopped. Check your connection, credentials or another active session.</string>
+    <string name="channel">Active volunteer location</string>
+    <string name="expired">Shift ended. Opt in again to share.</string>
+</resources>

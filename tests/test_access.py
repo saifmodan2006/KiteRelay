@@ -201,3 +201,35 @@ def test_relay_end_to_end_without_external_access(monkeypatch, tmp_path):
     assert client.get("/api/state").json()["volunteers"][0]["geo"] == [151.209, -33.869]
     assert phone.post("/api/logout", json={}).status_code == 200
     assert not accounts.locations()[1]
+
+
+def test_native_shift_is_bounded_and_revocable():
+    phone = sign("asha")
+    assert phone.post("/api/consent", json={"background": "false"}).status_code == 422
+    grant = phone.post("/api/consent", json={"background": True}).json()
+    assert grant["background"] is True
+    session = accounts.sessions[phone.cookies[accounts.cookie]]
+    assert session["shareUntil"] - session["last"] == 3600
+    session["shareUntil"] = time.time() + 5
+    fix = dict(
+        consent=grant["consent"],
+        geo=[72.555, 23.04],
+        accuracy=15,
+        timestamp=time.time(),
+    )
+    assert (
+        phone.post("/api/position", json=fix).json()["expires"] == session["shareUntil"]
+    )
+    session["shareUntil"] = time.time() - 1
+    assert phone.post("/api/position", json=fix).status_code == 403
+    assert "fix" not in session and "consent" not in session
+    grant = phone.post("/api/consent", json={"background": True}).json()
+    phone.post("/api/stop", json={"consent": grant["consent"]})
+    assert (
+        phone.post(
+            "/api/position", json={**fix, "consent": grant["consent"]}
+        ).status_code
+        == 403
+    )
+    assert not phone.post("/api/consent", json={}).json()["background"]
+    assert "shareUntil" not in session

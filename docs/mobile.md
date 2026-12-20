@@ -1,5 +1,7 @@
 # Android volunteer access over Wi-Fi
 
+For screen-off sharing use the [Android companion](android.md) with this same HTTPS address and certificate. The instructions below describe the web client.
+
 The laptop dashboard stays on [Operations](http://127.0.0.1:4173/#Operations). The optional HTTPS listener serves a separate volunteer page. Use it only on trusted Wi-Fi. No cloud service, tunnel, mobile debugging or public DNS is required.
 
 ## Laptop

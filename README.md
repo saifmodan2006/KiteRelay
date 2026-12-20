@@ -30,6 +30,8 @@ Map geometry and labels © [OpenStreetMap contributors](https://www.openstreetma
 
 ## Volunteer phone
 
+For locked phones and app switching use the [KiteRelay Android companion](docs/android.md). The browser remains a foreground option. Each native session requires consent and can run for at most one hour.
+
 For separate networks see [mobile-data tracking](docs/remote.md). The optional [Android Wi-Fi portal](docs/mobile.md) connects a volunteer to the laptop dispatcher over HTTPS. The launcher keeps the full board, API and database on loopback. Mobile access is off until explicitly started.
 
 ## Run locally

@@ -1,0 +1,22 @@
+<resources>
+    <string name="title">સ્વયંસેવકની પાળી</string>
+    <string name="origin">ટીમની HTTPS લિંક</string>
+    <string name="name">સ્વયંસેવકનું નામ</string>
+    <string name="pw">પાસવર્ડ</string>
+    <string name="info">તમારી ટીમની લિંક જ વાપરો. ઇન્ટરનેટ પર લૉગિન અને સ્થાન Cloudflare મારફતે જાય છે. મોબાઇલ ડેટા અને બેટરી વપરાય છે.</string>
+    <string name="how">ફોન લૉક હોય કે બીજી ઍપ ખોલો ત્યારે પણ સંયોજક અને સંચાલક તમારું છેલ્લું સ્થાન (આશરે ૧૦૦ મીટર) જોઈ શકે છે. બે મિનિટમાં સ્થાન ભૂંસાઈ જાય છે. ઇતિહાસ રહેતો નથી. અહીં અથવા સૂચનામાંથી બંધ કરો.</string>
+    <string name="consent">હું વધુમાં વધુ એક કલાક માટે પૃષ્ઠભૂમિમાં સ્થાન શેર કરવા સંમત છું.</string>
+    <string name="start">શેર કરવાનું શરૂ કરો</string>
+    <string name="stop">શેર કરવાનું બંધ કરો</string>
+    <string name="off">શેરિંગ બંધ છે</string>
+    <string name="connecting">પ્રવેશ થઈ રહ્યો છે…</string>
+    <string name="waiting">શેરિંગ ચાલુ · ચોક્કસ GPS ની રાહ</string>
+    <string name="live">સ્થાન શેર થઈ રહ્યું છે</string>
+    <string name="until">%1$s સુધી</string>
+    <string name="sent">છેલ્લું અપડેટ %1$s</string>
+    <string name="settings">ચોક્કસ સ્થાન, GPS અને સૂચનાઓ ચાલુ કરીને ફરી સંમતિ આપો.</string>
+    <string name="invalid">ટીમની HTTPS લિંક, નામ અને પાસવર્ડ તપાસો.</string>
+    <string name="failed">શેરિંગ બંધ. જોડાણ, લૉગિન અથવા અન્ય ચાલુ સત્ર તપાસો.</string>
+    <string name="channel">સ્વયંસેવકનું સ્થાન</string>
+    <string name="expired">પાળી પૂરી થઈ. ફરી સંમતિ આપો.</string>
+</resources>

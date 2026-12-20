@@ -1,0 +1,22 @@
+<resources>
+    <string name="title">स्वयंसेवक की पाली</string>
+    <string name="origin">टीम का HTTPS लिंक</string>
+    <string name="name">स्वयंसेवक का नाम</string>
+    <string name="pw">पासवर्ड</string>
+    <string name="info">केवल अपनी टीम का लिंक खोलें। इंटरनेट पर लॉगिन और स्थान Cloudflare के ज़रिए जाते हैं। मोबाइल डेटा और बैटरी का उपयोग होगा।</string>
+    <string name="how">स्क्रीन लॉक होने या दूसरी ऐप खोलने पर भी डिस्पैचर और प्रशासक आपका हाल का अनुमानित स्थान (लगभग 100 मीटर) देख सकते हैं। यह दो मिनट में हट जाता है। इतिहास नहीं रखा जाता। यहाँ या सूचना से बंद करें।</string>
+    <string name="consent">मैं अधिकतम एक घंटे तक बैकग्राउंड में स्थान साझा करने के लिए सहमत हूँ।</string>
+    <string name="start">साझा करना शुरू करें</string>
+    <string name="stop">साझा करना बंद करें</string>
+    <string name="off">साझा करना बंद है</string>
+    <string name="connecting">लॉगिन हो रहा है…</string>
+    <string name="waiting">साझा करना चालू · सटीक GPS की प्रतीक्षा</string>
+    <string name="live">स्थान साझा करना चालू है</string>
+    <string name="until">%1$s तक</string>
+    <string name="sent">अंतिम अपडेट %1$s</string>
+    <string name="settings">सटीक स्थान, GPS और सूचनाएँ चालू करके फिर से सहमति दें।</string>
+    <string name="invalid">टीम का HTTPS लिंक, नाम और पासवर्ड जाँचें।</string>
+    <string name="failed">साझा करना बंद। कनेक्शन, लॉगिन या दूसरा सक्रिय सत्र जाँचें।</string>
+    <string name="channel">स्वयंसेवक का स्थान</string>
+    <string name="expired">पाली समाप्त। फिर से सहमति दें।</string>
+</resources>
