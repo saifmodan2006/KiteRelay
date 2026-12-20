@@ -7,6 +7,7 @@ certifi==2026.11.20
 cfn-lint==1.64.0
 click==8.5.1
 colorama==0.4.6
+cryptography==51.0.1
 fastapi==0.168.3
 h11==0.16.0
 httpcore==1.0.9
@@ -38,3 +39,4 @@ typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.1
 uvicorn==0.58.0
+websockets==17.4

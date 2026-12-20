@@ -1,0 +1,1 @@
+[out:json][timeout:50][bbox:22.95,72.42,23.16,72.7];(nwr[name~"^(Satellite|South Bopal|Bopal|Nikol|Juhapura|Navrangpura|Ellisbridge|Ellis Bridge|Ashram Road|Sarkhej - Gandhinagar Highway|SG Highway|Ahmedabad|Ahmedabad Municipal Corporation)$",i];node[place=village];);out tags center;

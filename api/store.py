@@ -6,20 +6,32 @@ import os
 import time
 
 import boto3
+from botocore.config import Config
 
 from .domain import change, require
 from .planner import example
 
 table = os.getenv("TABLE", "KiteRelay")
-local = not os.getenv("AWS_LAMBDA_FUNCTION_NAME")
+provider = os.getenv("STORAGE_PROVIDER") or (
+    "dynamodb" if os.getenv("AWS_LAMBDA_FUNCTION_NAME") else "dynamodb_local"
+)
+if provider not in {"dynamodb_local", "dynamodb"}:
+    raise ValueError("Unsupported storage provider for the rescue API")
+local = provider == "dynamodb_local"
 db = boto3.client(
     "dynamodb",
     region_name=os.getenv("AWS_REGION", "ap-south-1"),
     **(
         dict(
-            endpoint_url=os.getenv("DYNAMO_URL", "http://127.0.0.1:8042"),
+            endpoint_url=os.getenv("DYNAMO_URL") or "http://127.0.0.1:8042",
             aws_access_key_id="demo",
             aws_secret_access_key="demo",
+            config=Config(
+                connect_timeout=2,
+                read_timeout=3,
+                retries={"total_max_attempts": 2, "mode": "standard"},
+                proxies={},
+            ),
         )
         if local
         else {}
@@ -74,7 +86,12 @@ def read():
 
 def execute(m):
     key = str(m.key)
-    digest = hashlib.sha256(m.model_dump_json().encode()).hexdigest()
+    omit = {
+        k
+        for k in ("geo", "priority")
+        if getattr(m, k) == type(m).model_fields[k].default
+    }
+    digest = hashlib.sha256(m.model_dump_json(exclude=omit).encode()).hexdigest()
     for _ in range(6):
         receipt = item(key)
         if receipt:
@@ -87,7 +104,36 @@ def execute(m):
                 continue
             raise ValueError("Board changed. Review the refreshed plan.")
         try:
+            first = len(s["events"])
+            if m.action == "assign":
+                from .accounts import check_assignment
+
+                check_assignment(m.v)
             result = change(s, m, int(time.time()))
+            s["schema"] = 2
+            for index, event in enumerate(s["events"][first:]):
+                event.update(uid=f"{rev + 1}-{index}", revision=rev + 1)
+            s["events"] = s["events"][-500:]
+            frame = json.dumps(
+                dict(
+                    version=rev + 1,
+                    events=[
+                        e for e in s["events"][-2:] if e.get("revision") == rev + 1
+                    ],
+                    cases=[
+                        {
+                            k: v
+                            for k, v in b.items()
+                            if k not in ("code", "description", "related", "image")
+                        }
+                        for b in s["cases"]
+                    ],
+                    volunteers=s["volunteers"],
+                    centres=s["centres"],
+                ),
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
         except ValueError:
             # A parallel retry may have committed between our two reads.
             if item(key):
@@ -96,6 +142,15 @@ def execute(m):
         try:
             db.transact_write_items(
                 TransactItems=[
+                    {
+                        "Put": dict(
+                            TableName=table,
+                            Item={
+                                "pk": {"S": f"replay-{(rev + 1) % 64}"},
+                                "payload": {"S": frame},
+                            },
+                        )
+                    },
                     {
                         "Put": dict(
                             TableName=table,

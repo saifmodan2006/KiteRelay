@@ -1,0 +1,911 @@
+:root {
+  --panel: #fff;
+  --wash: #f6f2eb;
+}
+.command {
+  width: min(96%, 1780px);
+  padding: 20px 0 48px;
+  font-size: 14px;
+}
+.command :is(h1, h2, h3) {
+  margin: 0;
+}
+.command h1 {
+  font: 600 clamp(26px, 2.5vw, 44px)/1.2 var(--serif);
+  letter-spacing: -0.04em;
+}
+.command h2 {
+  font-size: 21px;
+}
+.quick,
+.deskHead,
+.geoPromo,
+.routeFacts,
+.transport,
+.mapbar,
+.maptools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.deskHead,
+.geoPair header,
+.routeFacts {
+  justify-content: space-between;
+}
+.deskHead {
+  margin-bottom: 8px;
+}
+.geoPromo {
+  background: var(--ink);
+  color: white;
+  justify-content: center;
+  padding: 22px 5%;
+  gap: 14px;
+}
+.geoPromo button {
+  color: var(--ink);
+}
+.quick :is(select, input:not([type="checkbox"])),
+.transport select,
+.maptools input[type="search"] {
+  width: auto;
+  max-width: 100%;
+  padding: 8px;
+  font-size: 13px;
+  min-height: 38px;
+  margin: 0;
+}
+.quick label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.quick,
+.quick > * {
+  min-width: 0;
+}
+.quick button,
+.atlas button,
+.transport button,
+.command .tabs button {
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 38px;
+}
+.connection {
+  font-size: 12px;
+  color: var(--muted);
+  position: relative;
+  margin-bottom: 7px;
+}
+.connection b {
+  color: var(--ink);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.connection b:before {
+  content: "";
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.connection button {
+  margin-left: auto;
+}
+.inbox,
+.stack {
+  position: absolute;
+  z-index: 9;
+  right: 0;
+  top: 100%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 14px;
+  width: min(100%, 375px);
+  max-height: 280px;
+  overflow: auto;
+  border-radius: 12px;
+  box-shadow: 0 10px 32px #13152426;
+}
+.inbox div {
+  padding: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.kpis button {
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid var(--line);
+  flex-flow: column;
+  align-items: start;
+  gap: 0;
+  font-size: 12px;
+  padding: 10px 12px;
+  color: var(--muted);
+  text-align: left;
+}
+.kpis strong {
+  font-size: 23px;
+  color: var(--ink);
+}
+.kpis button:nth-child(2) strong,
+.kpis button:nth-child(5) strong {
+  color: var(--accent);
+}
+.command summary,
+.picker summary,
+.pinform summary {
+  cursor: pointer;
+  padding: 11px 0;
+  font-weight: 650;
+  color: var(--accent);
+}
+.command .tabs,
+.command .toolrow,
+.command .ops {
+  margin: 0;
+}
+.command .tabs {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.caseTools {
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.caseTools .toolrow {
+  width: min(100%, 310px);
+}
+.command .ops {
+  display: grid;
+  grid-template-columns: minmax(185px, 18%) minmax(0, 1fr) 27%;
+  gap: 14px;
+  align-items: start;
+}
+.command .ops > *,
+.geoPair > *,
+.atlas {
+  min-width: 0;
+}
+.command .ops > .queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  max-height: 83vh;
+  padding: 3px;
+}
+.queue .case {
+  margin: 0;
+  width: 100%;
+  padding: 13px;
+  white-space: normal;
+}
+.command .decision {
+  padding: 18px;
+  border-top: 4px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+.command .decision h2 {
+  margin: 12px 0 4px;
+}
+.command .decision p {
+  margin: 11px 0;
+}
+.layerbar,
+.locator,
+.filters .quick,
+.studio .quick,
+.geoPair header {
+  margin-bottom: 10px;
+}
+.locator {
+  margin-top: 8px;
+}
+.locator button {
+  flex: 1 auto;
+  font-size: 12px;
+}
+.atlas,
+.detailbox,
+.analytics,
+.motion,
+.geoPair > section {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow: hidden;
+}
+.atlas {
+  font-size: 12px;
+  color: var(--ink);
+  position: relative;
+}
+.atlas:fullscreen,
+.presentation:fullscreen {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--panel);
+  padding: 14px;
+}
+.atlas:fullscreen .viewport,
+.presentation:fullscreen .atlas {
+  flex: 1;
+  min-height: 280px;
+}
+.presentation:fullscreen .viewport {
+  height: calc(100% - 54px);
+}
+.viewport {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(375px, 49vh, 690px);
+  background: #f0e9dc;
+}
+.compact .viewport {
+  height: 290px;
+}
+.engine {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.engine canvas {
+  max-width: none;
+}
+.district,
+.pin,
+.direction,
+.zoom,
+.credit,
+.maploading {
+  position: absolute;
+}
+.district,
+.direction,
+.maploading {
+  pointer-events: none;
+}
+.district,
+.pin {
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.district {
+  font-size: 12px;
+  color: #282939;
+  font-weight: 650;
+  text-shadow:
+    0 0 3px white,
+    1px 1px 2px white,
+    -1px -1px 2px white;
+}
+.night .district {
+  color: #fff;
+  text-shadow:
+    0 1px 3px #10141e,
+    0 0 5px #10141e;
+}
+.atlas .pin {
+  z-index: 2;
+  border: 2px solid white;
+  background: #9a3919;
+  color: white;
+  border-radius: 24px;
+  min-height: 34px;
+  padding: 6px 9px;
+  gap: 3px;
+  font-size: 12px;
+  box-shadow: 0 2px 6px #19192250;
+}
+.pin.pin-centre {
+  border-radius: 6px;
+  background: #13604c;
+}
+.pin.pin-volunteer,
+.pin.pin-moving {
+  background: #20499d;
+}
+.pin.pin-picker {
+  touch-action: none;
+  cursor: grab;
+}
+.pin.Closed,
+.pin.Duplicate,
+.pin.Cancelled {
+  background: #545865;
+}
+.pin.Critical,
+.pin.Full {
+  background: #b01331;
+}
+.pin.Limited,
+.pin.High {
+  background: #874800;
+}
+.pin.Intransit,
+.pin.Assigned,
+.pin.Accepted {
+  background: #563b99;
+}
+.pin.Completed {
+  background: #11605f;
+}
+.pin.chosen,
+.pin:focus-visible {
+  outline: 3px solid #17192b;
+  outline-offset: 1px;
+  z-index: 3;
+}
+.pin svg {
+  width: 15px;
+  height: 15px;
+}
+.direction {
+  filter: drop-shadow(0 0 2px white);
+}
+.zoom {
+  right: 9px;
+  top: 10px;
+  display: grid;
+  z-index: 4;
+  text-align: center;
+  gap: 3px;
+}
+.zoom b,
+.credit,
+.maploading {
+  background: #fffcf4ee;
+  color: #212637;
+  border-radius: 4px;
+  padding: 3px;
+}
+.credit {
+  right: 0;
+  bottom: 0;
+  font-size: 10px;
+  max-width: 78%;
+  z-index: 4;
+}
+.credit a {
+  color: inherit;
+}
+.stack {
+  top: 10%;
+  right: 12%;
+  width: 76%;
+  display: grid;
+  gap: 6px;
+}
+.mapbar,
+.maptools,
+.mapkey,
+.maplist,
+.atlas [role="status"] {
+  padding: 7px;
+}
+.mapbar span {
+  margin-right: auto;
+}
+.maptools input[type="search"] {
+  flex: 1 1 155px;
+  min-width: 100px;
+}
+.routeFacts {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 14px;
+  border-radius: 9px;
+}
+.routeFacts b {
+  display: block;
+}
+.caption,
+.impact div {
+  font-size: 12px;
+  margin: 8px 0;
+}
+.detailbox,
+.motion,
+.analytics,
+.geoPair > section {
+  padding: 14px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.detailbox > button:first-child {
+  float: right;
+}
+.transport {
+  margin: 10px 0;
+}
+.transport input[type="range"] {
+  flex: 1;
+  min-width: 95px;
+  width: auto;
+  padding: 0;
+}
+.studio > .tabs {
+  margin: 10px 0 18px;
+}
+.geoPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.geoPair .routeFacts {
+  margin-top: 10px;
+}
+.geoPair header b {
+  font: 600 26px var(--serif);
+  color: var(--accent);
+}
+.impact {
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 18px;
+  padding: 16px;
+  margin-top: 14px;
+  border-radius: 10px;
+}
+.presentation h2 {
+  margin-right: auto;
+}
+.picker .quick {
+  margin-top: 10px;
+}
+.consoleNight {
+  --panel: #20283a;
+  --ink: #fff8ed;
+  --muted: #ced3e2;
+  --line: #525d70;
+  --cream: #141b2b;
+  --accent: #ffab83;
+  --wash: #2f3747;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  color-scheme: dark;
+}
+.consoleNight
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    .decision,
+    .case,
+    .top,
+    .edit,
+    .evidence,
+    .strategy,
+    fieldset,
+    .tune,
+    .history,
+    .lane,
+    nav.open
+  ):not(.pin, .primary) {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.consoleNight button:is(:hover, [aria-pressed="true"], [aria-current]),
+.consoleNight .primary {
+  background: #963514;
+  color: white;
+}
+.consoleNight :is(a:not(.credit a), small) {
+  color: var(--accent);
+}
+.consoleNight .warning,
+.consoleNight .toast {
+  color: var(--ink);
+  background: var(--panel);
+}
+@media (max-width: 1150px) {
+  .kpis {
+    display: flex;
+    overflow: auto;
+  }
+  .kpis button {
+    min-width: 118px;
+  }
+  .command .ops {
+    grid-template-columns: minmax(0, 1fr) 33%;
+  }
+  .command .ops > .queue {
+    grid-column: 1/-1;
+    flex-direction: row;
+  }
+  .queue .case {
+    min-width: 200px;
+    max-width: 250px;
+  }
+}
+@media (max-width: 820px) {
+  .command {
+    width: 94%;
+  }
+  .command .ops,
+  .studio .geoPair {
+    grid-template-columns: 100%;
+  }
+  .command .ops > .queue {
+    flex-wrap: nowrap;
+  }
+  .command .ops > .detailbox {
+    display: block;
+  }
+  .command .quick button,
+  .atlas button:not(.pin),
+  .command .tabs button,
+  .transport button,
+  .quick :is(select, input:not([type="checkbox"])) {
+    min-height: 44px;
+  }
+  .command .decision {
+    border-radius: 20px 20px 0 0;
+  }
+  .command .tabs button {
+    flex: 1;
+    padding: 5px;
+  }
+  .command .tabs,
+  .toolrow {
+    width: 100%;
+  }
+  .atlas .mapbar {
+    gap: 4px;
+  }
+  .mapbar button {
+    padding: 5px 8px;
+  }
+  .mapbar span {
+    font-size: 11px;
+  }
+  .district {
+    font-size: 10px;
+  }
+  .command .geoPair > section {
+    padding: 8px;
+  }
+  .command .caseTools {
+    gap: 6px;
+  }
+  .routeFacts {
+    font-size: 12px;
+  }
+  .geoPromo {
+    text-align: center;
+  }
+}
+.viewport > .engine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.command details,
+.studio details {
+  padding: 0;
+}
+.command summary,
+.picker summary,
+.pinform summary {
+  line-height: 1.55;
+}
+.command .impact p {
+  color: inherit;
+  font-size: 14px;
+  margin: 5px 0 10px;
+}
+.command .impact button {
+  color: var(--ink);
+}
+.command .decision small {
+  display: block;
+}
+.command .geoPair {
+  margin-top: 2px;
+}
+.command .geoPair > section {
+  margin-top: 0;
+}
+.command .analytics {
+  padding: 0 12px;
+}
+.phoneNav {
+  display: none;
+}
+.diff {
+  font-size: 14px;
+  padding: 9px 0 14px;
+  color: var(--muted);
+}
+.diff b {
+  color: var(--ink);
+  margin-right: 5px;
+}
+.studio > small {
+  display: none;
+}
+.geoPair .viewport {
+  height: clamp(318px, 40vh, 520px);
+}
+.command .analytics {
+  overflow-x: auto;
+}
+.analytics table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+  text-align: left;
+}
+.analytics td,
+.analytics th {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 4px;
+}
+.command .locator,
+.command .routeFacts {
+  font-size: 13px;
+}
+.command .decision .impact {
+  font-size: 14px;
+}
+@media (max-width: 820px) {
+  .phoneNav {
+    position: sticky;
+    bottom: 4px;
+    z-index: 12;
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    background: var(--ink);
+    border-radius: 12px;
+    margin-top: 12px;
+  }
+  .phoneNav button {
+    flex: 1;
+  }
+  .command .atlas .pin {
+    min-height: 36px;
+  }
+}
+.trend {
+  display: flex;
+  overflow: auto;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 12px;
+}
+.trend div {
+  min-width: 116px;
+}
+.trend meter {
+  height: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pin.Critical {
+    animation: signal 1.8s ease-out 3;
+  }
+  @keyframes signal {
+    from {
+      box-shadow: 0 0 0 0 #ba183970;
+    }
+    to {
+      box-shadow: 0 0 0 12px #ba183900;
+    }
+  }
+}
+.top select.globalLanguage {
+  width: auto;
+  min-width: 65px;
+  max-width: 100px;
+  font-size: 13px;
+  padding: 6px;
+  background: var(--panel);
+  margin: 0;
+}
+.accountBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.login,
+.fieldDesk > section {
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 16px;
+  margin: 20px auto;
+  max-width: 510px;
+}
+.login h2,
+.fieldDesk h2 {
+  margin: 12px 0;
+}
+.login label,
+.fieldDesk label {
+  display: block;
+  margin: 16px 0;
+}
+.login button {
+  width: 100%;
+}
+.fieldDesk {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+  gap: 12px;
+  max-width: 1060px;
+  margin: auto;
+}
+.fieldDesk > section {
+  width: 100%;
+}
+.sharing {
+  color: var(--accent);
+}
+.accessEdit {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+@media (max-width: 500px) {
+  .top > div {
+    gap: 4px;
+  }
+  .top select.globalLanguage {
+    width: 74px;
+    padding: 5px 1px;
+    font-size: 12px;
+  }
+  .top .brand {
+    font-size: 18px;
+    gap: 3px;
+  }
+  .top .menu {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .top .brand img {
+    width: 27px;
+  }
+}
+
+.gpsBadge {
+  background: #20499d;
+  color: white;
+  border-radius: 5px;
+  padding: 2px 5px;
+  margin-right: 4px;
+}
+.phonePortal {
+  max-width: 580px;
+  margin: auto;
+  padding: 16px;
+}
+.phonePortal header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.phonePortal header b {
+  margin-right: auto;
+  font-size: 20px;
+}
+.phonePortal select {
+  width: auto;
+}
+.phonePortal :is(input, select, button) {
+  font-size: 16px;
+  min-height: 44px;
+}
+.phonePortal .fieldDesk {
+  display: flex;
+  flex-direction: column-reverse;
+  margin-top: 16px;
+}
+.phonePortal .fieldDesk section {
+  margin: 0 auto;
+}
+.phonePortal .fieldDesk label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.phonePortal input[type="checkbox"] {
+  width: 22px;
+  flex: none;
+}
+.phonePortal .fieldDesk section:last-child button {
+  width: 100%;
+}
+
+.worldFix {
+  background: var(--panel);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.worldFix header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.worldPlot {
+  position: relative;
+  aspect-ratio: 2;
+  background: url(/world.svg) center/contain no-repeat;
+  margin: 16px 0;
+}
+.worldPlot span {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: #103997;
+  border: 3px solid white;
+  box-shadow: 0 0 0 6px #20499d44;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.relayNotice {
+  padding: 12px;
+  border-inline-start: 3px solid var(--accent);
+}
+
+.webTracking button {
+  margin: 4px 6px 6px 0;
+  min-height: 44px;
+}
+.webTracking .primary {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+.gpsReadout {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.gpsWarning,
+.pausedBadge {
+  color: #762e08;
+  background: #fff1d5;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.pausedBadge {
+  padding: 3px 5px;
+}

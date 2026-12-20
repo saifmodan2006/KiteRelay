@@ -5,6 +5,12 @@ services:
     user: root
     command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
     volumes: ["data:/home/dynamodblocal/data"]
+  osrm:
+    profiles: ["routing"]
+    image: osrm/osrm-backend:v5.25.0
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["./.mapcache:/data:ro"]
+    command: osrm-routed --verbosity WARNING --algorithm mld /data/ahmedabad.osrm
 volumes:
   data:
     name: kiterelay-data

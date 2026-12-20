@@ -1,0 +1,9 @@
+# Reading the geographical dashboard
+
+Select All for historical cases, then use Filters & dispatch settings. Local date boundaries use IST. The queue, heatmap, coverage demand and geographical analytics share case filters. Headline resource KPIs describe the whole roster. Merged duplicates are excluded from density and unique counts. Pending review may still contain duplicates. The MapLibre heatmap scales with zoom and intensity. Leaflet uses translucent circles. Hotspots describe reported incidents, never incidence rates or verified risk.
+
+Open Geographical analytics for category, hour, area and resource summaries. Response means minutes from report creation to the first retained assignment. Missing assignments are excluded. P90 uses nearest rank. Reassignment and bounded history can bias results. Distance totals represent currently linked journeys. Occupancy includes reservations. Availability trends use recent committed snapshots. Export CSV includes area, counts and mean delay without free text, identifiers, codes or GPS.
+
+Coverage uses 154 cells of 0.02° by 0.02°. For a chosen bird, each cell tests eligible crew and centres with unheld space. Estimates use straight-line travel at the configured speed. Green, yellow, orange and red correspond to pickup within one, two or three thresholds, then longer or unavailable. Missing compatible care is also red. The detail includes transfer time, active and waiting cases, and nearby resources within three thresholds. The default threshold is ten minutes.
+
+Relocate an idle volunteer to another neighbourhood and compare red cells gained and lost. This hypothetical move changes only the coverage calculation and marker. It does not reserve space, modify live routes or guarantee simultaneous service. A fully committed roster can show all cells uncovered for the next call.

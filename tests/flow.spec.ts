@@ -1,3 +1,5 @@
+import { signIn } from "./signIn";
+test.beforeEach(async ({ page }) => signIn(page));
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const click = (p: Page, name: string) =>
@@ -49,7 +51,9 @@ test("strategy, layout, keyboard, accessibility", async ({ page: p }) => {
       [390, 844],
       [412, 915],
       [768, 1024],
+      [1024, 768],
       [1366, 768],
+      [1440, 900],
       [1920, 1080],
     ]) {
       await p.setViewportSize({ width, height });

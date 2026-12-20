@@ -1,5 +1,7 @@
 # Verification and benchmark
 
+For the current feature branch see [geographical test results](testing.md). This page records the original benchmark and checks.
+
 Verified locally on Windows, Intel Core i7-8665U, Python 3.12 and Node 24.21.0. [Hosted Ubuntu CI](https://github.com/saifmodan2006/KiteRelay/actions/runs/50606707970) passed for commit a2eda8f. Local development used the pinned amazon/dynamodb-local image, a persistent volume and port 8042. CI used Compose. The demo API starts on 8043. Tests use isolated tables. An abruptly killed test server may leave a BrowserTest-prefixed local table.
 
 ## Repeat the checks

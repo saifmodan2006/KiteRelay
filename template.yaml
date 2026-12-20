@@ -1,6 +1,12 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: KiteRelay signed demo backend
+Parameters:
+  RelayTimeout:
+    Type: Number
+    Default: 15
+    MinValue: 1
+    MaxValue: 90
 Resources:
   Board:
     Type: AWS::DynamoDB::Table
@@ -24,11 +30,13 @@ Resources:
       CodeUri: staging/
       Handler: api.main.handler
       Runtime: python3.12
-      Timeout: 15
+      Timeout: !Ref RelayTimeout
       MemorySize: 512
       Environment:
         Variables:
           TABLE: !Ref Board
+          STORAGE_PROVIDER: dynamodb
+          DYNAMO_URL: ''
       Policies:
         - Statement:
             - Effect: Allow

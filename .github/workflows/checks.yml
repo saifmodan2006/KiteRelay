@@ -18,11 +18,12 @@ jobs:
       - run: docker compose up -d
       - run: pip install -r requirements-dev.txt
       - run: npm ci
-      - run: ruff check api tests benchmark.py stage.py && npm run lint
+      - run: ruff check api tests benchmark.py stage.py tools/sam_demo.py tools/package_catalyst.py && npm run lint
       - run: python stage.py && cfn-lint template.yaml
       - run: python -m pytest -q
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm test
+      - run: npm run build:catalyst && npx playwright test -c catalyst.config.ts
       - if: always()
         run: docker compose down
