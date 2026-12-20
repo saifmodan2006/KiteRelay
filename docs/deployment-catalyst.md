@@ -23,7 +23,9 @@ docker build --platform linux/amd64 -f Dockerfile.demo -t kiterelay-demo .
 docker run --rm -p 127.0.0.1:8080:8080 kiterelay-demo
 ```
 
-The image runs as a non-root user and contains the same stateless simulation as the ZIP. Its build context includes only the prepared archive. The server uses `X_ZOHO_CATALYST_LISTEN_PORT` when present and otherwise uses `PORT`, which defaults to `8080` in the container. Check `/api/health` to verify the embedded commit and readiness. A registry can distribute the image. Running it on AppSail or another provider requires separately verified hosting terms.
+The image runs as a non-root user and contains the same stateless simulation as the ZIP. Its build context includes only the prepared archive. The server uses `X_ZOHO_CATALYST_LISTEN_PORT` when present and otherwise uses `PORT`, which defaults to `8080` in the container. Check `/api/health` to verify the embedded commit and readiness.
+
+The [public demo](https://kiterelay-demo.onrender.com/) runs `modansaif/kiterelay-demo:54cc464` in Render’s Singapore region on a Free web service. The workspace has no payment card, and Render suspends free services when the applicable usage limits are reached. The service uses `/api/health` for readiness and may take a minute to wake after inactivity. [Docker Hub image](https://hub.docker.com/r/modansaif/kiterelay-demo/tags) · [Render Free plan](https://render.com/docs/free)
 
 ## Account gate and deployment
 
